@@ -1,5 +1,5 @@
 import "server-only";
-import { addDays, getCurrentStreak, toDateKey } from "@/lib/date";
+import { addDays, getCurrentStreak, startOfWeek, toDateKey } from "@/lib/date";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { getTimeZone } from "@/lib/time-zone";
 import type { Database } from "@/types/database";
@@ -70,7 +70,7 @@ function groupLogsByHabit(logs: Pick<HabitLogRow, "completed_on" | "habit_id">[]
 export async function getHabitsOverview(userId: string): Promise<HabitsOverview> {
   const supabase = await createServerSupabaseClient();
   const today = toDateKey(new Date(), await getTimeZone());
-  const weekStart = addDays(today, -6);
+  const weekStart = startOfWeek(today);
   const historyStart = addDays(today, -365);
 
   const [habitsResult, logsResult] = await Promise.all([
@@ -110,7 +110,7 @@ export async function getHabitsOverview(userId: string): Promise<HabitsOverview>
     "description" | "frequency_per_week" | "id" | "name"
   >[]).map((habit) => {
     const logDates = logMap.get(habit.id) ?? new Set<string>();
-    const completionsThisWeek = Array.from(logDates).filter((value) => value >= weekStart).length;
+    const completionsThisWeek = Array.from(logDates).filter((value) => value >= weekStart && value <= today).length;
 
     return {
       completedToday: logDates.has(today),

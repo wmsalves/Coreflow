@@ -23,6 +23,8 @@ const graphite = {
   "--orbit-1": "#b08be8",
   "--orbit-2": "#4a6be0",
   "--orbit-3": "#4fbdb8",
+  "--area-done": "#86d3cf",
+  "--area-done-text": "#0f1015",
 };
 
 /** Light palette of the signed-in app: the cool grey pair of the graphite. */
@@ -68,6 +70,8 @@ const paper = {
   "--orbit-1": "#8d5bd6",
   "--orbit-2": "#3f57d8",
   "--orbit-3": "#1d9a92",
+  "--area-done": "#0a7770",
+  "--area-done-text": "#ffffff",
 };
 
 export function DashboardExperience({ children, dayPhase, userEmail }: DashboardExperienceProps) {
