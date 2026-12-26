@@ -1,8 +1,6 @@
 "use client";
 
 import {
-  CheckCircle2,
-  Circle,
   Dumbbell,
   Loader2,
   Minus,
@@ -43,6 +41,11 @@ import {
   updateWorkoutSessionExerciseCompletionAction,
   updateWorkoutSessionExerciseDetailsAction,
 } from "@/features/fitness/actions";
+import {
+  clearWorkoutProgress,
+  WorkoutRunner,
+  type SessionExerciseDraft,
+} from "@/features/fitness/components/workout-runner";
 import type {
   ExerciseConfig,
   ExerciseDetail,
@@ -73,12 +76,6 @@ type PendingMutation =
   | { type: "start-workout" };
 type FitnessCopy = (typeof dashboardCopy)["en"]["fitness"];
 type CommonCopy = (typeof dashboardCopy)["en"]["common"];
-type SessionExerciseDraft = {
-  reps: number;
-  restSeconds: number;
-  sets: number;
-  weight: string;
-};
 
 const defaultConfig: ExerciseConfig = {
   notes: "",
@@ -300,12 +297,6 @@ export function FitnessWorkspace({
   const completedExerciseCount = activeSessionExercises.filter(
     (exercise) => exercise.completed,
   ).length;
-  const remainingExerciseCount = Math.max(
-    (activeSession
-      ? activeSessionExercises.length
-      : sortedPlanExercises.length) - completedExerciseCount,
-    0,
-  );
   const fitnessMomentumState: MomentumState = activeSession
     ? completedExerciseCount > 0
       ? "building"
@@ -833,7 +824,7 @@ export function FitnessWorkspace({
     }, 450);
   }
 
-  async function handleFinishWorkout() {
+  async function handleFinishWorkout(setsDone: Record<string, number>) {
     if (isMutating) {
       return;
     }
@@ -848,7 +839,7 @@ export function FitnessWorkspace({
       return;
     }
 
-    if (completedExerciseCount === 0) {
+    if (completedExerciseCount === 0 && !Object.values(setsDone).some((sets) => sets > 0)) {
       setNotice({ kind: "info", text: copy.noExercisesCompleted });
       return;
     }
@@ -863,7 +854,8 @@ export function FitnessWorkspace({
         return;
       }
 
-      const workoutLog = await finishWorkoutSessionAction(activeSession.id);
+      const workoutLog = await finishWorkoutSessionAction(activeSession.id, setsDone);
+      clearWorkoutProgress(activeSession.id);
       const completedExercises = workoutLog.exercises.filter((exercise) => exercise.completed).length;
       setLogs((currentLogs) => [workoutLog, ...currentLogs]);
       setActiveSession(null);
@@ -903,6 +895,7 @@ export function FitnessWorkspace({
 
     try {
       await cancelWorkoutSessionAction(activeSession.id);
+      clearWorkoutProgress(activeSession.id);
       pendingDraftsRef.current = {};
       setActiveSession(null);
       setNotice({ kind: "success", text: copy.session.cancelled });
@@ -929,12 +922,53 @@ export function FitnessWorkspace({
     >
       <h1 className="sr-only">{copy.badge}</h1>
 
-      {notice ? (
+      {notice && !activeSession ? (
         <StatusNotice aria-live="polite" className="mb-4" variant={notice.kind}>
           {notice.text}
         </StatusNotice>
       ) : null}
 
+      {activeSession ? (
+        <WorkoutRunner
+          cancelling={pendingMutation?.type === "cancel-workout"}
+          copy={copy}
+          drafts={sessionExerciseDrafts}
+          exercises={activeSessionExercises}
+          finishing={pendingMutation?.type === "finish-workout"}
+          logs={logs}
+          media={(item, large) => (
+            <ExerciseMedia
+              className={
+                large
+                  ? "aspect-[16/9] w-full rounded-2xl border-0 bg-white"
+                  : "size-14 shrink-0 rounded-xl"
+              }
+              exercise={item}
+              key={item.id}
+              large={large}
+              mode={large ? "detail" : "thumbnail"}
+            />
+          )}
+          mutationPending={isMutating}
+          notice={
+            notice && notice.kind !== "success" ? (
+              <StatusNotice aria-live="polite" variant={notice.kind}>
+                {notice.text}
+              </StatusNotice>
+            ) : null
+          }
+          onCancel={handleCancelWorkout}
+          onFieldChange={handleSessionExerciseFieldChange}
+          onFinish={handleFinishWorkout}
+          onToggleCompletion={handleExerciseCompletionToggle}
+          savingIds={savingSessionExerciseIds}
+          sessionId={activeSession.id}
+          title={
+            plans.find((plan) => plan.id === activeSession.workoutPlanId)?.name ??
+            copy.builder.noWorkout
+          }
+        />
+      ) : (
       <section className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-3">
           <form className="relative" onSubmit={handleSearch} role="search">
@@ -1112,24 +1146,17 @@ export function FitnessWorkspace({
         <div
           className={cn(
             "min-w-0 lg:col-span-2 xl:col-span-1",
-            activeSession && "order-first lg:order-none",
           )}
         >
           <WorkoutBuilder
             createPlanError={notice?.kind === "error" ? notice.text : null}
           activePlan={activePlan}
-          activeSession={activeSession}
-          activeSessionExercises={activeSessionExercises}
-          completedExerciseCount={completedExerciseCount}
-          commonCopy={commonCopy}
           copy={copy}
           logs={logs}
           planDescription={planDescription}
           planName={planName}
-          cancellingWorkout={pendingMutation?.type === "cancel-workout"}
           creatingPlan={pendingMutation?.type === "create-plan"}
           createPlanSheetOpen={createPlanSheetOpen}
-          finishingWorkout={pendingMutation?.type === "finish-workout"}
           mutationPending={isMutating}
           pendingRemovalId={
             pendingMutation?.type === "remove-exercise"
@@ -1137,29 +1164,22 @@ export function FitnessWorkspace({
               : null
           }
           plans={plans}
-          sessionExerciseDrafts={sessionExerciseDrafts}
-          savingSessionExerciseIds={savingSessionExerciseIds}
           sortedPlanExercises={sortedPlanExercises}
           startingWorkout={pendingMutation?.type === "start-workout"}
-          workoutSessionPlanId={activeSession?.workoutPlanId ?? null}
           onCreatePlan={handleCreatePlan}
           onCreatePlanSheetOpenChange={(open) => {
               setNotice(null);
               setCreatePlanSheetOpen(open);
             }}
-          onCancelWorkout={handleCancelWorkout}
-          onFinishWorkout={handleFinishWorkout}
           onPlanDescriptionChange={setPlanDescription}
           onPlanNameChange={setPlanName}
-          onSessionExerciseFieldChange={handleSessionExerciseFieldChange}
-          onToggleExerciseCompletion={handleExerciseCompletionToggle}
           onRemoveExercise={handleRemoveExercise}
           onSelectPlan={setActivePlan}
           onStartWorkout={handleStartWorkout}
-          remainingExerciseCount={remainingExerciseCount}
           />
         </div>
       </section>
+      )}
     </div>
   );
 }
@@ -1360,26 +1380,16 @@ function AddExerciseButton({
 
 function WorkoutBuilder({
   activePlan,
-  activeSession,
-  activeSessionExercises,
-  completedExerciseCount,
-  cancellingWorkout,
-  commonCopy,
   copy,
   createPlanError,
   createPlanSheetOpen,
   creatingPlan,
-  finishingWorkout,
   logs,
   mutationPending,
   onCreatePlan,
   onCreatePlanSheetOpenChange,
-  onCancelWorkout,
-  onFinishWorkout,
   onPlanDescriptionChange,
   onPlanNameChange,
-  onSessionExerciseFieldChange,
-  onToggleExerciseCompletion,
   onRemoveExercise,
   onSelectPlan,
   onStartWorkout,
@@ -1387,38 +1397,20 @@ function WorkoutBuilder({
   planDescription,
   planName,
   plans,
-  remainingExerciseCount,
-  sessionExerciseDrafts,
-  savingSessionExerciseIds,
   sortedPlanExercises,
   startingWorkout,
-  workoutSessionPlanId,
 }: {
   activePlan: WorkoutPlan | null;
-  activeSession: WorkoutSession | null;
-  activeSessionExercises: WorkoutSession["exercises"];
-  completedExerciseCount: number;
-  cancellingWorkout: boolean;
-  commonCopy: CommonCopy;
   copy: FitnessCopy;
   createPlanError: string | null;
   createPlanSheetOpen: boolean;
   creatingPlan: boolean;
-  finishingWorkout: boolean;
   logs: WorkoutLog[];
   mutationPending: boolean;
   onCreatePlan: (event: FormEvent<HTMLFormElement>) => void;
   onCreatePlanSheetOpenChange: (open: boolean) => void;
-  onCancelWorkout: () => void;
-  onFinishWorkout: () => void;
   onPlanDescriptionChange: (value: string) => void;
   onPlanNameChange: (value: string) => void;
-  onSessionExerciseFieldChange: (
-    exerciseId: string,
-    field: keyof SessionExerciseDraft,
-    value: number | string,
-  ) => void;
-  onToggleExerciseCompletion: (exerciseId: string) => void;
   onRemoveExercise: (exerciseId: string) => void;
   onSelectPlan: (plan: WorkoutPlan) => void;
   onStartWorkout: () => void;
@@ -1426,12 +1418,8 @@ function WorkoutBuilder({
   planDescription: string;
   planName: string;
   plans: WorkoutPlan[];
-  remainingExerciseCount: number;
-  sessionExerciseDrafts: Record<string, SessionExerciseDraft>;
-  savingSessionExerciseIds: string[];
   sortedPlanExercises: WorkoutPlan["exercises"];
   startingWorkout: boolean;
-  workoutSessionPlanId: string | null;
 }) {
   return (
     <aside className="space-y-6">
@@ -1463,208 +1451,11 @@ function WorkoutBuilder({
             {activePlan?.name ?? copy.builder.noWorkout}
           </h2>
           <p className="mt-1 text-sm text-[var(--landing-text-muted)]">
-            {activeSession
-              ? copy.session.startedAt(new Date(activeSession.startedAt).toLocaleString())
-              : copy.plan.count(sortedPlanExercises.length)}
+            {copy.plan.count(sortedPlanExercises.length)}
           </p>
         </div>
 
-        {activeSession ? (
-          <div className="space-y-3">
-              <div className={cn(
-                "rounded-[1.25rem] border border-[var(--landing-border)] bg-[var(--landing-bg-elevated)] px-4 py-3 sm:rounded-[1.5rem]",
-                activeSession && "operational-active",
-              )}>
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm font-semibold text-[var(--landing-text)]">
-                    {copy.builder.progressCompleted(
-                      completedExerciseCount,
-                      activeSessionExercises.length || sortedPlanExercises.length,
-                    )}
-                  </p>
-                  {activeSession ? (
-                    <span className="inline-flex items-center gap-2 text-xs font-medium text-[var(--landing-text-muted)]">
-                      <span className="operational-dot" data-live="true" />
-                      {copy.session.liveLabel}
-                    </span>
-                  ) : null}
-                </div>
-                <div className="operational-track mt-3 h-2">
-                  <div
-                    className="operational-fill"
-                    data-state={completedExerciseCount > 0 && remainingExerciseCount === 0 ? "resolved" : undefined}
-                    style={{
-                      width: `${Math.max(
-                        (((activeSessionExercises.length || sortedPlanExercises.length) === 0
-                          ? 0
-                          : completedExerciseCount /
-                            (activeSessionExercises.length || sortedPlanExercises.length)) *
-                          100),
-                        0,
-                      )}%`,
-                    }}
-                  />
-                </div>
-                <p className="mt-3 text-sm text-[var(--landing-text-muted)]">
-                  {copy.builder.progressRemaining(remainingExerciseCount)}
-                </p>
-              </div>
-                <div className="flex flex-col gap-2">
-                  <Button
-                    disabled={
-                      mutationPending ||
-                      activeSessionExercises.length === 0 ||
-                      savingSessionExerciseIds.length > 0
-                    }
-                    onClick={onFinishWorkout}
-                    type="button"
-                  >
-                    {finishingWorkout ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}
-                    {copy.session.finishAction}
-                  </Button>
-                  <Button
-                    disabled={mutationPending || savingSessionExerciseIds.length > 0}
-                    onClick={onCancelWorkout}
-                    type="button"
-                    variant="ghost"
-                  >
-                    {cancellingWorkout ? <Loader2 className="size-4 animate-spin" /> : <Circle className="size-4" />}
-                    {copy.session.cancelAction}
-                  </Button>
-                </div>
-              {activeSessionExercises.map((item) => {
-                    const completed = item.completed;
-
-                    return (
-                      <div
-                      className={cn(
-                        "rounded-[1.25rem] border bg-[var(--landing-surface)] p-4 transition-[border-color,background-color,box-shadow] duration-200 sm:rounded-[24px]",
-                        completed
-                          ? "operational-active border-[var(--landing-accent-strong)] bg-[color-mix(in_srgb,var(--landing-accent-soft)_40%,white_20%)] shadow-[var(--landing-chip-inset-shadow)]"
-                          : "border-[var(--landing-border)]",
-                      )}
-                      key={item.id}
-                    >
-                        <div className="flex items-start gap-3">
-                          <ExerciseMedia
-                            className="h-20 w-20 shrink-0 rounded-[1rem]"
-                            exercise={item}
-                          />
-                          <div className="min-w-0 flex-1">
-                            <div className="space-y-3">
-                              <div>
-                                <h3 className="mt-1 font-semibold tracking-tight">
-                                  {item.name}
-                                </h3>
-                                <p className="mt-1 text-sm text-[var(--landing-text-muted)]">
-                                  {Array.from(new Set([
-                                    getMetaValue(
-                                      item.bodyPart,
-                                      commonCopy.notSpecified,
-                                    ),
-                                    getMetaValue(
-                                      item.target,
-                                      commonCopy.notSpecified,
-                                    ),
-                                  ])).join(commonCopy.slashSeparator)}
-                                </p>
-                              </div>
-                              <button
-                                aria-pressed={completed}
-                                className={cn(
-                                  "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border px-3 text-sm font-medium transition",
-                                  completed
-                                    ? "border-[var(--landing-accent-strong)] bg-[var(--landing-accent-soft)] text-[var(--landing-accent)]"
-                                    : "border-[var(--landing-border)] bg-[var(--landing-bg-elevated)] text-[var(--landing-text-muted)]",
-                                )}
-                                disabled={
-                                  mutationPending ||
-                                  savingSessionExerciseIds.includes(item.id)
-                                }
-                                onClick={() => onToggleExerciseCompletion(item.id)}
-                                type="button"
-                              >
-                                {savingSessionExerciseIds.includes(item.id) ? (
-                                  <Loader2 className="size-4 animate-spin" />
-                                ) : completed ? (
-                                  <CheckCircle2 className="size-4" />
-                                ) : (
-                                  <Circle className="size-4" />
-                                )}
-                                {completed
-                                  ? copy.builder.markComplete
-                                  : copy.builder.markPending}
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                        <fieldset
-                          className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2"
-                          disabled={mutationPending}
-                        >
-                          <NumberField
-                            label={copy.builder.sets}
-                            min={1}
-                            onChange={(value) =>
-                              onSessionExerciseFieldChange(item.id, "sets", value)
-                            }
-                            value={sessionExerciseDrafts[item.id]?.sets ?? item.sets ?? 1}
-                          />
-                          <NumberField
-                            label={copy.builder.reps}
-                            min={1}
-                            onChange={(value) =>
-                              onSessionExerciseFieldChange(item.id, "reps", value)
-                            }
-                            value={sessionExerciseDrafts[item.id]?.reps ?? item.reps ?? 1}
-                          />
-                          <NumberField
-                            label={copy.builder.rest}
-                            min={0}
-                            onChange={(value) =>
-                              onSessionExerciseFieldChange(item.id, "restSeconds", value)
-                            }
-                            value={
-                              sessionExerciseDrafts[item.id]?.restSeconds ??
-                              item.restSeconds ??
-                              0
-                            }
-                          />
-                          <WeightField
-                            label={copy.builder.weight}
-                            onChange={(value) =>
-                              onSessionExerciseFieldChange(item.id, "weight", value)
-                            }
-                            value={
-                              sessionExerciseDrafts[item.id]?.weight ??
-                              formatWeightDraft(item.weight)
-                            }
-                          />
-                        </fieldset>
-                        {savingSessionExerciseIds.includes(item.id) ? (
-                          <p className="mt-3 text-xs font-medium text-[var(--landing-text-muted)]">
-                            {copy.session.savingExercise}
-                          </p>
-                        ) : null}
-                        {item.notes ? (
-                          <>
-                            <Disclosure className="mt-3 sm:hidden" summary={copy.builder.notes}>
-                              <p className="text-sm leading-6 text-[var(--landing-text-muted)]">
-                                {item.notes}
-                              </p>
-                            </Disclosure>
-                            <p className="mt-3 hidden text-sm leading-6 text-[var(--landing-text-muted)] sm:block">
-                              {item.notes}
-                            </p>
-                          </>
-                        ) : null}
-                      </div>
-                    );
-                  })}
-          </div>
-        ) : null}
-
-        {!activeSession && sortedPlanExercises.length > 0 ? (
+        {sortedPlanExercises.length > 0 ? (
           <>
             <ul className="space-y-3">
               {sortedPlanExercises.map((item) => (
@@ -1709,7 +1500,7 @@ function WorkoutBuilder({
           </>
         ) : null}
 
-        {!activeSession && sortedPlanExercises.length === 0 ? (
+        {sortedPlanExercises.length === 0 ? (
           <p className="text-sm leading-6 text-[var(--landing-text-muted)]">
             {activePlan ? copy.builder.emptyPlan : copy.builder.noWorkoutDescription}
           </p>
@@ -1726,10 +1517,7 @@ function WorkoutBuilder({
                     ? "bg-[var(--landing-surface-strong)] text-[var(--landing-text)]"
                     : "text-[var(--landing-text-muted)] hover:bg-[var(--landing-surface)]",
                 )}
-                disabled={
-                  mutationPending ||
-                  (workoutSessionPlanId !== null && workoutSessionPlanId !== plan.id)
-                }
+                disabled={mutationPending}
                 key={plan.id}
                 onClick={() => onSelectPlan(plan)}
                 type="button"
@@ -1752,7 +1540,7 @@ function WorkoutBuilder({
       </div>
 
       {logs.length > 0 ? (
-      <Card className={cn("operational-panel overflow-hidden", logs.length > 0 && !activeSession && "operational-surface-quiet")}>
+      <Card className={cn("operational-panel overflow-hidden", logs.length > 0 && "operational-surface-quiet")}>
         <CardHeader className="border-b border-[var(--landing-border)] bg-[var(--landing-surface)]">
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -1946,53 +1734,6 @@ function resolveExerciseDetailMedia(exercise: {
   }
 
   return null;
-}
-
-function NumberField({
-  label,
-  min,
-  onChange,
-  value,
-}: {
-  label: string;
-  min: number;
-  onChange: (value: number) => void;
-  value: number;
-}) {
-  return (
-    <label className="block space-y-2 text-sm font-medium">
-      <span>{label}</span>
-      <NumberInput min={min} onValueChange={onChange} value={value} />
-    </label>
-  );
-}
-
-function WeightField({
-  label,
-  onChange,
-  value,
-}: {
-  label: string;
-  onChange: (value: string) => void;
-  value: string;
-}) {
-  return (
-    <label className="block space-y-2 text-sm font-medium">
-      <span>{label}</span>
-      <Input
-        inputMode="decimal"
-        onChange={(event) => {
-          // Digits with one optional decimal separator, so "12kg" never looks saved.
-          if (/^\d*([.,]\d*)?$/.test(event.target.value)) {
-            onChange(event.target.value);
-          }
-        }}
-        placeholder="0"
-        type="text"
-        value={value}
-      />
-    </label>
-  );
 }
 
 function InstructionList({ exercise }: { exercise: ExerciseDetail }) {

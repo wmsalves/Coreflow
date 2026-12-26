@@ -338,6 +338,20 @@ export const dashboardCopy = {
         liveLabel: "Live session",
         savingExercise: "Saving exercise changes...",
       },
+      runner: {
+        adjust: "Adjust sets and rest",
+        completed: "Completed",
+        exercisesDone: (done: number, total: number) => `${done} of ${total} exercises`,
+        finishSet: (set: number) => `Finish set ${set}`,
+        howTo: "How to do it",
+        lastTime: (sets: number, reps: number, weight: number | null) =>
+          `Last time: ${sets} x ${reps}${weight ? ` with ${weight} kg` : ""}`,
+        position: (current: number, total: number) => `${current} of ${total}`,
+        rest: "Rest",
+        set: (set: number) => `Set ${set}`,
+        setsProgress: (done: number, total: number) => `${done} of ${total} sets`,
+        skip: "Skip",
+      },
       logs: {
         title: "Workout logs",
         description:
@@ -711,8 +725,8 @@ export const dashboardCopy = {
         resumeHint:
           "Inicie o treino para salvar o progresso conforme conclui cada exercício. Você pode sair e retomar depois.",
         resumeReady: "Já existe um treino em andamento. Retome abaixo.",
-        exerciseCompleted: "Exercício fechado com clareza.",
-        exerciseReset: "Exercício voltou para o conjunto ativo.",
+        exerciseCompleted: "Exercício concluído.",
+        exerciseReset: "Exercício reaberto.",
         exerciseUpdated: "Ajustes do exercício salvos.",
         finishAction: "Finalizar treino",
         finished: "Treino finalizado. A sessão agora faz parte do seu registro.",
@@ -720,6 +734,20 @@ export const dashboardCopy = {
         cancelled: "Treino cancelado.",
         liveLabel: "Sessão ativa",
         savingExercise: "Salvando ajustes do exercício...",
+      },
+      runner: {
+        adjust: "Ajustar séries e descanso",
+        completed: "Concluído",
+        exercisesDone: (done: number, total: number) => `${done} de ${total} exercícios`,
+        finishSet: (set: number) => `Concluir série ${set}`,
+        howTo: "Como fazer",
+        lastTime: (sets: number, reps: number, weight: number | null) =>
+          `Última vez: ${sets} x ${reps}${weight ? ` com ${String(weight).replace(".", ",")} kg` : ""}`,
+        position: (current: number, total: number) => `${current} de ${total}`,
+        rest: "Descanso",
+        set: (set: number) => `Série ${set}`,
+        setsProgress: (done: number, total: number) => `${done} de ${total} séries`,
+        skip: "Pular",
       },
       logs: {
         title: "Logs de treino",
