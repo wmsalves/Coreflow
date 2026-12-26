@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Plus } from "lucide-react";
 import { dashboardCopy } from "@/features/dashboard/content/dashboard-copy";
 import { FocusOrbit } from "@/features/focus/components/focus-orbit";
@@ -18,7 +18,17 @@ export function HabitsWorkspace({ overview }: { overview: HabitsOverview }) {
   const { habits, summary } = overview;
   const detail = habits.find((habit) => habit.id === detailId);
 
-  // Links such as "Create habit" on the overview point to #create-habit.
+  const newHabitRef = useRef<HTMLButtonElement>(null);
+  const detailRemoved = detailId !== null && !detail;
+
+  // A deleted habit takes the focused element with it.
+  useEffect(() => {
+    if (detailRemoved) {
+      newHabitRef.current?.focus();
+    }
+  }, [detailRemoved]);
+
+  // A link to #create-habit opens the new habit window directly.
   useEffect(() => {
     if (window.location.hash !== "#create-habit") {
       return;
@@ -61,36 +71,43 @@ export function HabitsWorkspace({ overview }: { overview: HabitsOverview }) {
 
       <ul className="grid grid-cols-2 items-start justify-items-center gap-x-3 gap-y-6 sm:grid-cols-3">
         {habits.map((habit) => (
-          <li className="flex w-full min-w-0 flex-col items-center text-center" key={habit.id}>
-            <div className="w-full max-w-[9rem] lg:max-w-[13rem]">
-              <FocusOrbit
-                className="habit-orbit"
-                contentClassName="absolute inset-0 grid place-items-center"
-                cycles={habit.frequencyPerWeek}
-                done={Math.min(habit.completionsThisWeek, habit.frequencyPerWeek)}
-                strokeWidth={9}
-              >
-                <HabitToggle
-                  className="grid aspect-square w-[38%] place-items-center rounded-full bg-[var(--landing-surface-strong)] text-[var(--landing-text-muted)] transition aria-pressed:bg-[var(--area-done)] aria-pressed:text-[var(--area-done-text)]"
-                  formClassName="contents"
-                  habit={habit}
-                  label={habit.completedToday ? copy.undoTodayFor(habit.name) : copy.markToday(habit.name)}
-                >
-                  <Check aria-hidden="true" className="size-[44%]" strokeWidth={2.4} />
-                </HabitToggle>
-              </FocusOrbit>
-            </div>
-            <button
-              className="mt-1 min-h-11 max-w-full break-words rounded-xl px-2 text-[15px] font-medium leading-snug hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:text-[17px]"
-              onClick={() => setDetailId(habit.id)}
-              type="button"
+          <li className="w-full min-w-0 text-center" key={habit.id}>
+            <HabitToggle
+              className="grid aspect-square w-[38%] place-items-center rounded-full bg-[var(--landing-surface-strong)] text-[var(--landing-text-muted)] transition aria-pressed:bg-[var(--area-done)] aria-pressed:text-[var(--area-done-text)]"
+              formClassName="flex flex-col items-center"
+              habit={habit}
+              label={copy.markToday(habit.name)}
+              layout={(toggle) => (
+                <>
+                  <div className="w-full max-w-[9rem] lg:max-w-[13rem]">
+                    <FocusOrbit
+                      className="habit-orbit"
+                      contentClassName="absolute inset-0 grid place-items-center"
+                      cycles={habit.frequencyPerWeek}
+                      done={Math.min(habit.completionsThisWeek, habit.frequencyPerWeek)}
+                      strokeWidth={9}
+                    >
+                      {toggle}
+                    </FocusOrbit>
+                  </div>
+                  <button
+                    className="mt-1 min-h-11 max-w-full break-words rounded-xl px-2 text-[15px] font-medium leading-snug hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:text-[17px]"
+                    onClick={() => setDetailId(habit.id)}
+                    type="button"
+                  >
+                    {habit.name}
+                  </button>
+                  <p className="text-[13px] text-[var(--landing-text-muted)] lg:text-sm">
+                    {copy.week(habit.completionsThisWeek, habit.frequencyPerWeek)}
+                  </p>
+                  <p className="text-[13px] text-[var(--landing-text-muted)] lg:text-sm">
+                    {copy.streak(habit.currentStreak)}
+                  </p>
+                </>
+              )}
             >
-              {habit.name}
-            </button>
-            <p className="text-[13px] text-[var(--landing-text-muted)] lg:text-sm">
-              {copy.week(habit.completionsThisWeek, habit.frequencyPerWeek)}
-            </p>
-            <p className="text-[13px] text-[var(--landing-text-muted)] lg:text-sm">{copy.streak(habit.currentStreak)}</p>
+              <Check aria-hidden="true" className="size-[44%]" strokeWidth={2.4} />
+            </HabitToggle>
           </li>
         ))}
 
@@ -98,6 +115,7 @@ export function HabitsWorkspace({ overview }: { overview: HabitsOverview }) {
           <button
             className="group flex w-full flex-col items-center rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
             onClick={() => setCreating(true)}
+            ref={newHabitRef}
             type="button"
           >
             <FocusOrbit

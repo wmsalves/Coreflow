@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { startTransition, useActionState, useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { StatusNotice } from "@/components/ui/status-notice";
-import { SubmitButton } from "@/components/ui/submit-button";
 import type { dashboardCopy } from "@/features/dashboard/content/dashboard-copy";
 import { FocusOrbit } from "@/features/focus/components/focus-orbit";
 import { createHabitAction, type HabitActionState } from "@/features/habits/actions";
@@ -22,7 +22,7 @@ export function NewHabit({
   initialHabitCount: number;
   onClose: () => void;
 }) {
-  const [state, formAction] = useActionState(createHabitAction, initialState);
+  const [state, formAction, pending] = useActionState(createHabitAction, initialState);
   const [goal, setGoal] = useState(7);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -44,7 +44,17 @@ export function NewHabit({
 
   return (
     <Modal onOpenChange={onClose} open title={copy.newHabit}>
-      <form action={formAction} className="max-h-[calc(100dvh-13rem)] space-y-4 overflow-y-auto p-1">
+      {/* Submitted by hand: a form action would reset the goal radios after an error. */}
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (pending) {
+            return;
+          }
+          const formData = new FormData(event.currentTarget);
+          startTransition(() => formAction(formData));
+        }}
+        className="max-h-[calc(100dvh-13rem)] space-y-4 overflow-y-auto p-1">
         <div className="mx-auto w-32 sm:w-40">
           <FocusOrbit
             className="habit-orbit"
@@ -106,9 +116,9 @@ export function NewHabit({
 
         {state.error ? <StatusNotice variant="error">{state.error}</StatusNotice> : null}
 
-        <SubmitButton className="w-full" pendingLabel={copy.form.pending} size="lg">
-          {copy.form.submit}
-        </SubmitButton>
+        <Button aria-disabled={pending} className="w-full aria-disabled:opacity-55" size="lg" type="submit">
+          {pending ? copy.form.pending : copy.form.submit}
+        </Button>
       </form>
     </Modal>
   );

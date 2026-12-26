@@ -144,7 +144,7 @@ export function Modal({
         <div className="pointer-events-none absolute inset-0 bg-[var(--landing-header-gloss)] opacity-70" />
         <div className="relative flex items-start justify-between gap-4 border-b border-[var(--landing-border)] px-6 py-5">
           <div className="min-w-0 space-y-2">
-            <h2 className="text-lg font-semibold tracking-[-0.03em]" id={titleId}>
+            <h2 className="break-words text-lg font-semibold tracking-[-0.03em]" id={titleId}>
               {title}
             </h2>
             {description ? (

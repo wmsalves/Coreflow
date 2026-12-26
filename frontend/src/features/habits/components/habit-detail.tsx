@@ -85,12 +85,11 @@ export function HabitDetail({
           </dl>
         </div>
 
-        <div className="flex gap-2 pb-[env(safe-area-inset-bottom)]">
+        <div className="flex items-start gap-2 pb-[env(safe-area-inset-bottom)]">
           <HabitToggle
             className="h-12 w-full rounded-full bg-[var(--landing-surface-strong)] text-sm font-medium"
-            formClassName="relative flex-1"
+            formClassName="min-w-0 flex-1"
             habit={habit}
-            label={habit.completedToday ? copy.undoToday : copy.markTodayShort}
           >
             {habit.completedToday ? copy.undoToday : copy.markTodayShort}
           </HabitToggle>

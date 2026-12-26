@@ -9,30 +9,38 @@ import { cn } from "@/lib/utils";
 
 const initialState: HabitActionState = { error: null, success: false };
 
-/** Marks or undoes today for one habit. */
+/**
+ * Marks or undoes today for one habit. `layout` places the button inside the form,
+ * so an error shows below the whole block instead of on top of it.
+ */
 export function HabitToggle({
   children,
   className,
   formClassName,
   habit,
   label,
+  layout = (button) => button,
 }: {
   children: ReactNode;
   className?: string;
   formClassName?: string;
   habit: HabitOverviewItem;
-  label: string;
+  /** Fixed name for an icon button; its pressed state says whether today is done. */
+  label?: string;
+  layout?: (button: ReactNode) => ReactNode;
 }) {
   const [state, formAction] = useActionState(toggleHabitCompletionAction, initialState);
 
   return (
     <form action={formAction} className={formClassName}>
       <input name="habitId" type="hidden" value={habit.id} />
-      <ToggleButton className={className} label={label} pressed={habit.completedToday}>
-        {children}
-      </ToggleButton>
+      {layout(
+        <ToggleButton className={className} label={label} pressed={label ? habit.completedToday : undefined}>
+          {children}
+        </ToggleButton>,
+      )}
       {state.error ? (
-        <StatusNotice className="absolute inset-x-0 bottom-0 z-10" variant="error">
+        <StatusNotice className="mt-2 w-full break-words" variant="error">
           {state.error}
         </StatusNotice>
       ) : null}
@@ -48,20 +56,26 @@ function ToggleButton({
 }: {
   children: ReactNode;
   className?: string;
-  label: string;
-  pressed: boolean;
+  label?: string;
+  pressed?: boolean;
 }) {
   const { pending } = useFormStatus();
 
+  // aria-disabled instead of disabled, so keyboard focus stays on the button.
   return (
     <button
+      aria-disabled={pending}
       aria-label={label}
       aria-pressed={pressed}
       className={cn(
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--landing-bg)] disabled:opacity-55",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--landing-bg)] aria-disabled:opacity-55",
         className,
       )}
-      disabled={pending}
+      onClick={(event) => {
+        if (pending) {
+          event.preventDefault();
+        }
+      }}
       type="submit"
     >
       {children}
