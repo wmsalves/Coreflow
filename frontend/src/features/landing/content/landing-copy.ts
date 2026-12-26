@@ -519,23 +519,23 @@ export const landingCopy: Record<LandingLocale, LandingCopy> = {
           links: [
             { href: "#showcase", label: "Dashboard" },
             { href: "#problem", label: "Por que Coreflow" },
-            { href: "#daily-flow", label: "Fluxo diario" },
+            { href: "#daily-flow", label: "Fluxo diário" },
             { href: "#pricing", label: "Planos" },
           ],
         },
         {
-          title: "Modulos",
+          title: "Módulos",
           links: [
-            { href: "#pillars", label: "Habitos" },
-            { href: "#pillars", label: "Sessoes de foco" },
+            { href: "#pillars", label: "Hábitos" },
+            { href: "#pillars", label: "Sessões de foco" },
             { href: "#pillars", label: "Registro de treino" },
-            { href: "#showcase", label: "Progresso diario" },
+            { href: "#showcase", label: "Progresso diário" },
           ],
         },
         {
           title: "Empresa",
           links: [
-            { href: "/signup", label: "Comecar gratis" },
+            { href: "/signup", label: "Começar grátis" },
             { href: "/login", label: "Entrar" },
             { href: "#", label: "Roadmap" },
             { href: "#", label: "Contato" },
@@ -553,12 +553,12 @@ export const landingCopy: Record<LandingLocale, LandingCopy> = {
       ],
       newsletter: {
         button: "Inscrever",
-        description: "Atualizacoes do produto, notas de roadmap e ideias sobre execucao consistente. Sem ruido.",
-        disclaimer: "Atualizacoes ocasionais. Cancele quando quiser.",
+        description: "Atualizações do produto, notas de roadmap e ideias sobre execução consistente. Sem ruído.",
+        disclaimer: "Atualizações ocasionais. Cancele quando quiser.",
         placeholder: "voce@exemplo.com",
         title: "Receba novidades",
       },
-      principle: "Consistencia > intensidade. Clareza > complexidade.",
+      principle: "Consistência > intensidade. Clareza > complexidade.",
       statement: "Um sistema pessoal de execução para pessoas disciplinadas.",
     },
     header: {
@@ -656,7 +656,7 @@ export const landingCopy: Record<LandingLocale, LandingCopy> = {
     },
     pricing: {
       description:
-        "Comece com o sistema diario. Evolua apenas quando o registro se tornar essencial.",
+        "Comece com o sistema diário. Evolua apenas quando o registro se tornar essencial.",
       eyebrow: "Planos",
       plans: [
         {

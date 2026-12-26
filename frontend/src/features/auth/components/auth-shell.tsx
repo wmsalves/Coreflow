@@ -23,8 +23,8 @@ const proofPoints = {
     "Protected access with Supabase auth underneath.",
   ],
   "pt-BR": [
-    "Habitos, foco e treino em um unico ritmo operacional.",
-    "Um dashboard mais calmo para execucao e revisao diaria.",
+    "Hábitos, foco e treino em um único ritmo operacional.",
+    "Um dashboard mais calmo para execução e revisão diária.",
     "Acesso protegido com Supabase Auth por baixo.",
   ],
 } as const;
