@@ -1,21 +1,15 @@
-import { useState } from "react";
-import { Pause, Play, RotateCcw, TimerReset } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Check, Pause, Play, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Modal } from "@/components/ui/modal";
 import { NumberInput } from "@/components/ui/number-input";
+import { FocusOrbit } from "@/features/focus/components/focus-orbit";
 import type { FocusCopy } from "@/features/focus/content/focus-copy";
 import { formatTimer, pomodoroSettingLimits, usePomodoro } from "@/features/focus/hooks/use-pomodoro";
 import type {
   PomodoroSettings,
   StudySession,
 } from "@/features/focus/types/focus-types";
-import { cn } from "@/lib/utils";
 
 const settingKeys: Array<keyof PomodoroSettings> = [
   "focusMinutes",
@@ -26,7 +20,10 @@ const settingKeys: Array<keyof PomodoroSettings> = [
 
 type PomodoroPanelProps = {
   copy: FocusCopy;
-  onClearSession: () => void;
+  notice: ReactNode;
+  /** Sessions waiting to be done, shown beside the timer. */
+  queue: ReactNode;
+  totals: ReactNode;
   onCompleteSession: (id: string) => Promise<void> | void;
   onLogFocusRun: (
     studySessionId: string | null,
@@ -36,24 +33,25 @@ type PomodoroPanelProps = {
   onStartSession: (id: string) => Promise<StudySession | null> | StudySession | null;
   selectedSession: StudySession | null;
   sessions: StudySession[];
-  standaloneFocusSeconds: number;
   userId: string;
 };
 
 export function PomodoroPanel({
   copy,
-  onClearSession,
+  notice,
+  queue,
+  totals,
   onCompleteSession,
   onLogFocusRun,
   onStartSession,
   selectedSession,
   sessions,
-  standaloneFocusSeconds,
   userId,
 }: PomodoroPanelProps) {
   const timer = usePomodoro(`coreflow-pomodoro:${userId}`);
   const [isSavingFocusRun, setIsSavingFocusRun] = useState(false);
   const [isStartingSession, setIsStartingSession] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const selectedSessionCanRun = Boolean(
     selectedSession &&
       selectedSession.status !== "completed" &&
@@ -164,116 +162,78 @@ export function PomodoroPanel({
     }
   }
 
+  const inFocus = timer.phase === "focus";
+  const doneLoops = timer.phase === "complete" ? timer.settings.cycles : inFocus ? timer.cycle - 1 : timer.cycle;
+
   return (
-    <Card className={timer.isRunning || selectedSession?.status === "in_progress" ? "operational-panel operational-active" : timerHasProgress ? "operational-panel operational-surface-quiet" : "operational-panel"}>
-      <CardHeader>
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <CardTitle>{copy.pomodoro.title}</CardTitle>
-            <CardDescription>{copy.pomodoro.description}</CardDescription>
-          </div>
-          <span className="flex size-10 items-center justify-center rounded-full border border-[var(--landing-border)] bg-[var(--landing-surface)] text-[var(--landing-accent)] shadow-[var(--landing-chip-inset-shadow)]">
-            <TimerReset className="size-5" />
-          </span>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        <div className={cn(
-          "rounded-[1.5rem] border border-[var(--landing-border)] bg-[var(--landing-bg-elevated)] p-4",
-          selectedSession?.status === "in_progress" && "operational-active",
-        )}>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--landing-text-faint)]">
-            {selectedSession ? copy.pomodoro.selected : copy.pomodoro.noSession}
+    <div className="grid items-end gap-8 lg:grid-cols-[280px_minmax(0,1fr)_220px]">
+      <section className="order-1 flex flex-col items-center gap-5 text-center lg:order-2">
+        {notice}
+        <FocusOrbit cycles={timer.settings.cycles} done={doneLoops} progress={inFocus ? timer.progress : 0}>
+          <p className="text-sm text-[var(--landing-text-muted)]">
+            {inFocus ? copy.pomodoro.focusCycle(timer.cycle, timer.settings.cycles) : copy.pomodoro.phase[timer.phase]}
           </p>
-          {selectedSession ? (
-            <div className="mt-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--landing-accent)]">
-                {selectedSession.status === "in_progress" ? copy.pomodoro.active : copy.pomodoro.selected}
-              </p>
-              <h3 className="mt-2 font-semibold tracking-[-0.025em] text-[var(--landing-text)]">
-                {selectedSession.title}
-              </h3>
-              <p className="mt-1 text-sm text-[var(--landing-text-muted)]">
-                {selectedSession.subject}
-              </p>
-              <p className="mt-2 text-sm text-[var(--landing-text-muted)]">
-                {copy.pomodoro.currentState}: {copy.status[selectedSession.status]}
-              </p>
-              <p className="mt-1 text-sm font-medium text-[var(--landing-text)]">
-                {copy.pomodoro.savedSessionTotal(selectedSession.completedFocusSeconds)}
-              </p>
-              <p className="mt-1 text-sm text-[var(--landing-text-muted)]">
-                {copy.pomodoro.cyclesSaved(selectedSession.totalCyclesCompleted)}
-              </p>
-              {selectedSession.status === "in_progress" ? (
-                <div className="mt-2 inline-flex items-center gap-2 text-xs font-medium text-[var(--landing-text-faint)]">
-                  <span className="operational-dot" data-live={timer.isRunning || selectedSession.status === "in_progress"} />
-                  {copy.pomodoro.readyToResume}
-                </div>
-              ) : null}
-              <Button className="mt-3" onClick={onClearSession} size="sm" variant="secondary">
-                {copy.actions.useStandalone}
-              </Button>
-            </div>
-          ) : (
-            <div className="mt-2 space-y-1">
-              <p className="text-sm text-[var(--landing-text-muted)]">
-                {copy.pomodoro.noSessionDescription}
-              </p>
-              <p className="text-sm font-medium text-[var(--landing-text)]">
-                {copy.pomodoro.standaloneTotal(standaloneFocusSeconds)}
-              </p>
-            </div>
-          )}
-        </div>
+          <p className="focus-clock" role="timer">{formatTimer(timer.remainingSeconds)}</p>
+          <p className="line-clamp-1 text-sm text-[var(--landing-text-muted)]">
+            {selectedSession ? selectedSession.subject : copy.list.freeFocus}
+          </p>
+        </FocusOrbit>
 
-        <div className="grid grid-cols-3 gap-2 rounded-[1.3rem] border border-[var(--landing-border)] bg-[var(--landing-bg-elevated)] p-2 shadow-[var(--landing-chip-inset-shadow)]">
-          <MomentumStat
-            label={copy.pomodoro.phase[timer.phase]}
-            value={copy.pomodoro.currentRun(timer.focusSecondsLogged)}
-          />
-          <MomentumStat
-            label={copy.pomodoro.status}
-            value={copy.list.cyclesLogged(currentCyclesCompleted)}
-          />
-          <MomentumStat
-            label={selectedSession ? copy.pomodoro.selected : copy.pomodoro.noSession}
-            value={selectedSession ? copy.status[selectedSession.status] : copy.pomodoro.standaloneTotal(standaloneFocusSeconds)}
-          />
-        </div>
-
-        <div className={cn(
-          "focus-immersive rounded-[1.5rem] border border-[var(--landing-border)] bg-[var(--landing-surface)] p-6 text-center shadow-[var(--landing-chip-inset-shadow)] sm:rounded-[2rem] sm:p-12",
-          timer.isRunning ? "operational-active" : timerHasProgress ? "operational-surface-quiet" : "",
-        )}
-        data-focus-state={timer.isRunning ? "live" : timerHasProgress ? "settled" : "idle"}>
-          <div className="flex items-center justify-center gap-2">
-            {timer.isRunning ? <span className="operational-dot" data-live="true" /> : null}
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--landing-accent)]">
-            {copy.pomodoro.phase[timer.phase]}
+        <div className="space-y-1">
+          <h2 className="text-2xl font-medium leading-tight tracking-[-0.01em] sm:text-[1.75rem]">
+            {selectedSession ? selectedSession.title : copy.list.freeFocus}
+          </h2>
+          {selectedSession && selectedSession.completedFocusSeconds > 0 ? (
+            <p className="text-sm text-[var(--landing-text-muted)]">
+              {copy.pomodoro.savedSessionTotal(selectedSession.completedFocusSeconds)}
             </p>
-          </div>
-          <p className="operational-number mt-3 text-5xl font-semibold tracking-[-0.08em] text-[var(--landing-text)] sm:text-7xl">
-            {formatTimer(timer.remainingSeconds)}
+          ) : null}
+        </div>
+
+        {runBelongsElsewhere ? (
+          <p className="max-w-sm text-sm text-[var(--landing-text-muted)]" role="status">
+            {copy.pomodoro.runBelongsTo(runSessionId ? (runSession?.title ?? null) : null)}
           </p>
-          <p className="mt-3 text-sm text-[var(--landing-text-muted)]">
-            {copy.pomodoro.cycle(timer.cycle, timer.settings.cycles)}
-          </p>
-          <p className="mt-2 text-xs font-medium text-[var(--landing-text-faint)]">
+        ) : null}
+
+        <div className="flex flex-wrap justify-center gap-2.5">
+          <Button disabled={(!timer.isRunning && (!canRun || runBelongsElsewhere)) || controlsBusy} onClick={handlePrimaryAction} size="lg">
+            {timer.isRunning ? <Pause className="size-4" /> : <Play className="size-4" />}
+            {isStartingSession ? copy.actions.saving : primaryLabel}
+          </Button>
+          {selectedSessionCanRun ? (
+            <Button disabled={controlsBusy} onClick={handleComplete} size="lg" variant="secondary">
+              <Check className="size-4" />
+              {copy.actions.complete}
+            </Button>
+          ) : null}
+          {hasFocusTimeToSave ? (
+            <Button disabled={controlsBusy} onClick={saveFocusTime} size="lg" variant="secondary">
+              {isSavingFocusRun ? copy.actions.savingFocus : copy.actions.saveFocus}
+            </Button>
+          ) : null}
+          <Button disabled={controlsBusy} onClick={timer.reset} size="lg" variant="ghost">
+            {copy.actions.reset}
+          </Button>
+        </div>
+        {hasFocusTimeToSave ? (
+          <p className="text-sm text-[var(--landing-text-muted)]">
             {copy.pomodoro.currentRun(timer.focusSecondsLogged)}
           </p>
-          <p className="mt-1 text-xs font-medium text-[var(--landing-text-faint)]">
-            {copy.list.cyclesLogged(currentCyclesCompleted)}
-          </p>
-          <div className="operational-track mt-5 h-2">
-            <div
-              className="operational-fill"
-              data-state={timer.progress >= 100 ? "resolved" : undefined}
-              style={{ width: `${timer.progress}%` }}
-            />
-          </div>
-        </div>
+        ) : null}
+      </section>
 
+      <div className="order-2 min-w-0 lg:order-1">{queue}</div>
+
+      <div className="order-3 flex flex-col items-center gap-4 text-center lg:items-end lg:text-right">
+        {totals}
+        <Button onClick={() => setSettingsOpen(true)} size="sm" variant="ghost">
+          <SlidersHorizontal className="size-4" />
+          {copy.pomodoro.rhythm(timer.settings.focusMinutes, timer.settings.shortBreakMinutes)}
+        </Button>
+      </div>
+
+      <Modal onOpenChange={setSettingsOpen} open={settingsOpen} title={copy.pomodoro.title}>
         <div className="grid grid-cols-2 gap-3">
           {settingKeys.map((key) => (
             <label className="block space-y-2 text-sm font-medium" key={key}>
@@ -288,64 +248,7 @@ export function PomodoroPanel({
             </label>
           ))}
         </div>
-
-        {runBelongsElsewhere ? (
-          <p className="text-sm text-[var(--landing-text-muted)]" role="status">
-            {copy.pomodoro.runBelongsTo(runSessionId ? (runSession?.title ?? null) : null)}
-          </p>
-        ) : null}
-
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-          <Button className="w-full sm:w-auto" disabled={(!timer.isRunning && (!canRun || runBelongsElsewhere)) || controlsBusy} onClick={handlePrimaryAction}>
-            {timer.isRunning ? (
-              <Pause className="size-4" />
-            ) : (
-              <Play className="size-4" />
-            )}
-            {isStartingSession ? copy.actions.saving : primaryLabel}
-          </Button>
-          <Button className="w-full sm:w-auto" disabled={controlsBusy} onClick={timer.reset} variant="secondary">
-            <RotateCcw className="size-4" />
-            {copy.actions.reset}
-          </Button>
-          <Button
-            className="w-full sm:w-auto"
-            disabled={!hasFocusTimeToSave || controlsBusy}
-            onClick={saveFocusTime}
-            variant="secondary"
-          >
-            {isSavingFocusRun ? copy.actions.savingFocus : copy.actions.saveFocus}
-          </Button>
-          <Button
-            className="w-full sm:w-auto"
-            disabled={
-              !selectedSession ||
-              !selectedSessionCanRun ||
-              selectedSession.status === "completed" ||
-              selectedSession.status === "canceled" ||
-              selectedSession.status === "archived" ||
-              controlsBusy
-            }
-            onClick={handleComplete}
-            variant="ghost"
-          >
-            {copy.actions.complete}
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-function MomentumStat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="min-w-0 rounded-[1rem] border border-[var(--landing-border)] bg-[var(--landing-surface)] px-3 py-2">
-      <p className="truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--landing-text-faint)]">
-        {label}
-      </p>
-      <p className="mt-1 truncate text-sm font-medium text-[var(--landing-text)]">
-        {value}
-      </p>
+      </Modal>
     </div>
   );
 }

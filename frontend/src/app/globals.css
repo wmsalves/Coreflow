@@ -362,10 +362,7 @@ select {
 .momentum-scope .operational-region,
 .momentum-scope .operational-panel,
 .momentum-scope .operational-surface-quiet,
-.momentum-continuity,
-.focus-secondary-region,
-.focus-continuity-region,
-.focus-primary-region {
+.momentum-continuity {
   transition:
     opacity var(--motion-slow) var(--ease-standard),
     filter var(--motion-slow) var(--ease-standard),
@@ -440,65 +437,6 @@ select {
 
 .dashboard-experience:has(.momentum-scope[data-momentum-state="resolved"]) .operational-shell::before {
   opacity: 0.18;
-}
-
-.focus-execution-scope[data-focus-mode="active"] .focus-secondary-region {
-  opacity: 0.68;
-  filter: saturate(0.78) brightness(0.9);
-}
-
-.focus-execution-scope[data-focus-mode="active"] .focus-continuity-region {
-  opacity: 0.58;
-}
-
-.focus-execution-scope[data-focus-mode="active"] .focus-primary-region .operational-panel {
-  border-color: color-mix(in srgb, var(--landing-accent-strong) 50%, var(--landing-border-strong));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 30px 74px rgba(0, 0, 0, 0.24),
-    0 0 0 1px color-mix(in srgb, var(--landing-accent-soft) 16%, transparent);
-}
-
-.focus-execution-scope[data-focus-mode="settled"] .focus-continuity-region {
-  opacity: 0.94;
-}
-
-.dashboard-experience:has(.focus-execution-scope[data-focus-mode="active"]) .operational-top-atmosphere {
-  filter: saturate(0.66) brightness(0.72);
-  opacity: 0.2 !important;
-}
-
-.dashboard-experience:has(.focus-execution-scope[data-focus-mode="active"]) .operational-bottom-atmosphere {
-  filter: saturate(0.74) brightness(0.72);
-  opacity: 0.62 !important;
-}
-
-.dashboard-experience:has(.focus-execution-scope[data-focus-mode="active"]) .operational-shell::before {
-  background:
-    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--landing-accent-soft) 8%, transparent), transparent 34%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.01), transparent 20%, transparent 88%);
-  opacity: 0.16;
-}
-
-.focus-immersive {
-  position: relative;
-}
-
-.focus-immersive::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background:
-    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--landing-accent-soft) 30%, transparent), transparent 42%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 36%);
-  opacity: 0.7;
-  pointer-events: none;
-  transition: opacity var(--motion-slow) var(--ease-standard);
-}
-
-.focus-immersive[data-focus-state="live"]::before {
-  opacity: 1;
 }
 
 [data-theme="dark"] .operational-panel {
@@ -578,12 +516,6 @@ select {
   opacity: 0.28;
 }
 
-[data-theme="dark"] .focus-immersive::before {
-  background:
-    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--landing-accent-soft) 14%, transparent), transparent 38%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.018), transparent 34%);
-}
-
 .operational-number {
   font-variant-numeric: tabular-nums;
 }
@@ -604,4 +536,63 @@ select {
 ::selection {
   background: rgba(31, 122, 99, 0.18);
   color: var(--foreground);
+}
+
+body:has(.dashboard-experience) {
+  font-family: var(--font-lexend), var(--font-sans);
+}
+
+.dashboard-experience .operational-shell::before {
+  display: none;
+}
+
+.focus-orbit {
+  --orbit-track: color-mix(in srgb, var(--landing-text) 11%, transparent);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 32rem, max(18rem, 56dvh));
+  aspect-ratio: 1;
+}
+
+.focus-orbit > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.focus-clock {
+  margin: 0.5rem 0;
+  font-size: clamp(3.5rem, 11dvh, 6.25rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+.focus-queue-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.75rem 0.875rem;
+  border-radius: 0.875rem;
+  text-align: left;
+}
+
+.focus-queue-item:hover,
+.focus-queue-item[aria-pressed="true"] {
+  background: var(--landing-surface-strong);
+}
+
+.focus-queue-mark {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  border-radius: 9999px;
+  border: 2px solid color-mix(in srgb, var(--landing-text) 30%, transparent);
+}
+
+.focus-queue-item[aria-pressed="true"] .focus-queue-mark {
+  border: 6px solid var(--landing-accent);
 }
