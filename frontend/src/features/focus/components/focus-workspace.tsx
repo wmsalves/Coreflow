@@ -485,7 +485,10 @@ export function FocusWorkspace({
         })}
       </ul>
       <div className="pt-2" id="plan-focus">
-        <Button className="w-full justify-start" onClick={() => setPlannerOpen(true)} size="lg" variant="secondary">
+        <Button className="w-full justify-start" onClick={() => {
+          setNotice(null);
+          setPlannerOpen(true);
+        }} size="lg" variant="secondary">
           <Plus className="size-4" />
           {copy.actions.create}
         </Button>

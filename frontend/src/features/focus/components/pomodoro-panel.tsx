@@ -167,7 +167,7 @@ export function PomodoroPanel({
 
   return (
     <div className="grid items-end gap-8 lg:grid-cols-[280px_minmax(0,1fr)_220px]">
-      <section className="order-1 flex flex-col items-center gap-5 text-center lg:order-2">
+      <section className="order-1 flex min-w-0 flex-col items-center gap-5 text-center lg:order-2">
         {notice}
         <FocusOrbit cycles={timer.settings.cycles} done={doneLoops} progress={inFocus ? timer.progress : 0}>
           <p className="text-sm text-[var(--landing-text-muted)]">
@@ -179,8 +179,8 @@ export function PomodoroPanel({
           </p>
         </FocusOrbit>
 
-        <div className="space-y-1">
-          <h2 className="text-2xl font-medium leading-tight tracking-[-0.01em] sm:text-[1.75rem]">
+        <div className="max-w-full space-y-1">
+          <h2 className="break-words text-2xl font-medium leading-tight tracking-[-0.01em] sm:text-[1.75rem]">
             {selectedSession ? selectedSession.title : copy.list.freeFocus}
           </h2>
           {selectedSession && selectedSession.completedFocusSeconds > 0 ? (
@@ -207,7 +207,7 @@ export function PomodoroPanel({
               {copy.actions.complete}
             </Button>
           ) : null}
-          {hasFocusTimeToSave ? (
+          {hasFocusTimeToSave || isSavingFocusRun ? (
             <Button disabled={controlsBusy} onClick={saveFocusTime} size="lg" variant="secondary">
               {isSavingFocusRun ? copy.actions.savingFocus : copy.actions.saveFocus}
             </Button>

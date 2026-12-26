@@ -264,7 +264,7 @@ export const focusCopy = {
       noSession: "Modo foco livre",
       noSessionDescription: "O tempo será salvo como histórico de foco avulso.",
       runBelongsTo: (title: string | null) =>
-        `Este tempo será salvo em ${title ? `"${title}"` : "foco livre"}. Salve ou zere antes de começar outro.`,
+        `Este tempo será salvo em ${title ? `"${title}"` : "foco livre"}. Salve ou reinicie antes de começar outro.`,
       selected: "Sessão de estudo conectada",
       active: "Sessão de estudo ativa",
       standaloneTotal: (seconds: number) => `${formatDuration(seconds)} salvos fora de sessões`,
