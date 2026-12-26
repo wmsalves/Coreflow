@@ -1,12 +1,14 @@
 import { AppShell } from "@/features/dashboard/components/app-shell";
+import { TimeZoneSync } from "@/features/dashboard/components/time-zone-sync";
 import { requireUser } from "@/lib/auth";
+import { getTimeZone } from "@/lib/time-zone";
 
-function getDayPhase(now: Date) {
+function getDayPhase(now: Date, timeZone: string) {
   const hour = Number(
     new Intl.DateTimeFormat("en-US", {
       hour: "2-digit",
       hour12: false,
-      timeZone: "America/Sao_Paulo",
+      timeZone,
     }).format(now),
   );
 
@@ -27,10 +29,12 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }>) {
   const user = await requireUser();
-  const dayPhase = getDayPhase(new Date());
+  const timeZone = await getTimeZone();
+  const dayPhase = getDayPhase(new Date(), timeZone);
 
   return (
     <AppShell dayPhase={dayPhase} userEmail={user.email ?? null}>
+      <TimeZoneSync serverTimeZone={timeZone} />
       {children}
     </AppShell>
   );

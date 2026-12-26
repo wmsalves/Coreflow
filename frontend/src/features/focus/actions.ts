@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { DEFAULT_TIME_ZONE, toDateKey } from "@/lib/date";
 import type {
   FocusStatus,
   StudySession,
@@ -371,7 +372,7 @@ function clampInteger(value: number, minimum: number, maximum: number) {
 
 function normalizeDate(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return new Date().toISOString().slice(0, 10);
+    return toDateKey(new Date(), DEFAULT_TIME_ZONE);
   }
 
   return value;

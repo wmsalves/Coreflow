@@ -1,5 +1,7 @@
 import "server-only";
+import { addDays, getCurrentStreak, toDateKey } from "@/lib/date";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { getTimeZone } from "@/lib/time-zone";
 import type { Database } from "@/types/database";
 
 type HabitRow = Database["public"]["Tables"]["habits"]["Row"];
@@ -53,25 +55,6 @@ function isMissingSchemaError(error: SupabaseQueryError | null) {
   );
 }
 
-function addDays(dateKey: string, amount: number) {
-  const date = new Date(`${dateKey}T00:00:00.000Z`);
-  date.setUTCDate(date.getUTCDate() + amount);
-  return date.toISOString().slice(0, 10);
-}
-
-function getCurrentStreak(logDates: Set<string>, today: string) {
-  let streak = 0;
-  let cursor = today;
-
-  // Walk backward one day at a time so streaks remain deterministic from persisted logs.
-  while (logDates.has(cursor)) {
-    streak += 1;
-    cursor = addDays(cursor, -1);
-  }
-
-  return streak;
-}
-
 function groupLogsByHabit(logs: Pick<HabitLogRow, "completed_on" | "habit_id">[]) {
   const grouped = new Map<string, Set<string>>();
 
@@ -86,9 +69,9 @@ function groupLogsByHabit(logs: Pick<HabitLogRow, "completed_on" | "habit_id">[]
 
 export async function getHabitsOverview(userId: string): Promise<HabitsOverview> {
   const supabase = await createServerSupabaseClient();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = toDateKey(new Date(), await getTimeZone());
   const weekStart = addDays(today, -6);
-  const historyStart = addDays(today, -60);
+  const historyStart = addDays(today, -365);
 
   const [habitsResult, logsResult] = await Promise.all([
     supabase

@@ -1,5 +1,7 @@
 import "server-only";
+import { startOfWeek, toDateKey } from "@/lib/date";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { getTimeZone } from "@/lib/time-zone";
 import type { Database } from "@/types/database";
 import type {
   FocusRunHistory,
@@ -107,7 +109,7 @@ export async function getFocusWorkspaceData(userId: string): Promise<FocusWorksp
     throw new Error(focusRunsError.message);
   }
 
-  const focusTotals = getFocusTotals((focusRunRows ?? []) as FocusRunRow[]);
+  const focusTotals = getFocusTotals((focusRunRows ?? []) as FocusRunRow[], await getTimeZone());
   const sessions = ((sessionRows ?? []) as StudySessionRow[]).map((sessionRow) => {
     const session = toStudySession(sessionRow, focusTotals.sessionSeconds.get(sessionRow.id));
     return {
@@ -144,7 +146,7 @@ export async function getFocusWorkspaceData(userId: string): Promise<FocusWorksp
   };
 }
 
-function getFocusTotals(rows: FocusRunRow[]) {
+function getFocusTotals(rows: FocusRunRow[], timeZone: string) {
   const sessionSeconds = new Map<string, number>();
   const sessionCycles = new Map<string, number>();
   const sessionRunCounts = new Map<string, number>();
@@ -152,21 +154,17 @@ function getFocusTotals(rows: FocusRunRow[]) {
   let standaloneSeconds = 0;
   let todayFocusSeconds = 0;
   let weekFocusSeconds = 0;
-  const now = new Date();
-  const todayKey = now.toISOString().slice(0, 10);
-  const weekStart = new Date(now);
-  weekStart.setHours(0, 0, 0, 0);
-  weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+  const todayKey = toDateKey(new Date(), timeZone);
+  const weekStartKey = startOfWeek(todayKey);
 
   for (const row of rows) {
-    const endedAt = new Date(row.ended_at);
-    const endedDateKey = row.ended_at.slice(0, 10);
+    const endedDateKey = toDateKey(new Date(row.ended_at), timeZone);
 
     if (endedDateKey === todayKey) {
       todayFocusSeconds += row.duration_seconds;
     }
 
-    if (endedAt >= weekStart) {
+    if (endedDateKey >= weekStartKey) {
       weekFocusSeconds += row.duration_seconds;
     }
 
