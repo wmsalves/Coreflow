@@ -302,7 +302,9 @@ export function WorkoutRunner({
 
   function changeSets(value: number) {
     // Keep what was really done, so raising the number does not mark the new sets.
-    writeProgress(storageKey, { ...progress, done: { ...progress.done, [current.id]: done } });
+    writeProgress(storageKey, { ...progress, done: { ...progress.done, [current.id]: progress.done[current.id] ?? done } });
+    // Typing "12" passes through "1": stay here until the number is complete.
+    setSelectedId(current.id);
     onFieldChange(current.id, "sets", value);
   }
 
