@@ -61,6 +61,21 @@ export function Modal({
     };
   }, [open]);
 
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    function handleLooseEscape(event: globalThis.KeyboardEvent) {
+      if (event.key === "Escape" && event.target === document.body) {
+        onOpenChange(false);
+      }
+    }
+
+    document.addEventListener("keydown", handleLooseEscape);
+    return () => document.removeEventListener("keydown", handleLooseEscape);
+  }, [open, onOpenChange]);
+
   if (typeof document === "undefined" || !open) {
     return null;
   }
@@ -120,7 +135,7 @@ export function Modal({
         aria-modal="true"
         className={cn(
           "relative max-h-[calc(100dvh-4rem-env(safe-area-inset-top))] w-full max-w-lg overflow-hidden rounded-t-[1.65rem] sm:max-h-[min(42rem,calc(100dvh-3rem))] sm:rounded-[1.65rem]",
-          "border border-[var(--landing-border-strong)] bg-[var(--landing-panel)] text-[var(--landing-text)] shadow-[var(--landing-shadow)]",
+          "border border-[var(--landing-border-strong)] bg-[var(--landing-bg)] bg-[linear-gradient(var(--landing-bg-elevated),var(--landing-bg-elevated))] text-[var(--landing-text)] shadow-[var(--landing-shadow)]",
         )}
         ref={dialogRef}
         role="dialog"

@@ -234,7 +234,6 @@ export const dashboardCopy = {
       noExercisesCompleted:
         "Mark at least one exercise as completed before logging this workout.",
       defaults: {
-        searchQuery: "squat",
         planName: "Leg day",
         planDescription: "A focused plan built from the exercise catalog.",
       },
@@ -284,6 +283,15 @@ export const dashboardCopy = {
         notes: "Notes",
         notesPlaceholder: "Tempo, range, warm-up, or coaching cue",
         addToWorkout: "Add to workout",
+        alsoUses: (muscles: string) => `Also uses ${muscles}.`,
+        decrease: (label: string) => `Decrease ${label}`,
+        increase: (label: string) => `Increase ${label}`,
+      },
+      plan: {
+        count: (value: number) => `${value} ${value === 1 ? "exercise" : "exercises"}`,
+        setsOfReps: (sets: number, reps: number) => `${sets} ${sets === 1 ? "set" : "sets"} of ${reps}`,
+        newPlan: "New plan",
+        remove: (name: string) => `Remove ${name}`,
       },
       builder: {
         title: "Workout builder",
@@ -591,7 +599,7 @@ export const dashboardCopy = {
         "Pesquise o catálogo, monte um plano, execute e mantenha o trabalho concluído rastreável.",
       initialLoadError:
         "Os dados de treino ainda não puderam ser carregados. Verifique sua conexão e tente pesquisar novamente.",
-      fallbackError: "Algo deu errado.",
+      fallbackError: "Algo deu errado. Tente de novo.",
       planCreated: "Plano de treino criado. Ele já está pronto para execução real.",
       exerciseAdded: "Exercício adicionado. O plano está ganhando forma.",
       exerciseRemoving: "Removendo exercício...",
@@ -606,7 +614,6 @@ export const dashboardCopy = {
       noExercisesCompleted:
         "Marque pelo menos um exercício como concluído antes de registrar este treino.",
       defaults: {
-        searchQuery: "squat",
         planName: "Treino de pernas",
         planDescription:
           "Um plano focado criado a partir do catálogo de exercícios.",
@@ -621,7 +628,7 @@ export const dashboardCopy = {
         description:
           "Escolha um exercício para ver o movimento e adicionar ao seu plano.",
         searchAria: "Pesquisar exercícios",
-        searchPlaceholder: "chest press, squat, shoulder press",
+        searchPlaceholder: "supino, agachamento, remada",
         searchButton: "Pesquisar",
         credit: "Animações de Laurent Wu, adaptadas:",
         showMore: "Mostrar mais",
@@ -652,11 +659,20 @@ export const dashboardCopy = {
         setupTitle: "Ajustes do treino",
         formNotes: "Notas de execução",
         sets: "Séries",
-        reps: "Reps",
-        restSeconds: "Descanso",
+        reps: "Repetições",
+        restSeconds: "Descanso (s)",
         notes: "Notas",
         notesPlaceholder: "Tempo, amplitude, aquecimento ou dica técnica",
         addToWorkout: "Adicionar ao treino",
+        alsoUses: (muscles: string) => `Também usa ${muscles}.`,
+        decrease: (label: string) => `Diminuir ${label}`,
+        increase: (label: string) => `Aumentar ${label}`,
+      },
+      plan: {
+        count: (value: number) => `${value} ${value === 1 ? "exercício" : "exercícios"}`,
+        setsOfReps: (sets: number, reps: number) => `${sets} ${sets === 1 ? "série" : "séries"} de ${reps}`,
+        newPlan: "Novo plano",
+        remove: (name: string) => `Remover ${name}`,
       },
       builder: {
         title: "Montador de treino",

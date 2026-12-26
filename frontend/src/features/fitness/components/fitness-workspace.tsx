@@ -1,27 +1,32 @@
 "use client";
 
 import {
-  Activity,
   CheckCircle2,
   Circle,
-  Clock3,
   Dumbbell,
   Loader2,
+  Minus,
   Play,
   Plus,
-  Save,
   Search,
   Trash2,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import {
+  FormEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Disclosure } from "@/components/ui/disclosure";
 import { Input } from "@/components/ui/input";
-import { MobileSheet } from "@/components/ui/mobile-sheet";
+import { Modal } from "@/components/ui/modal";
 import { NumberInput } from "@/components/ui/number-input";
 import { StatusNotice } from "@/components/ui/status-notice";
 import { dashboardCopy } from "@/features/dashboard/content/dashboard-copy";
@@ -88,7 +93,8 @@ function getMetaValue(value: string | null | undefined, fallback: string) {
 }
 
 function getErrorMessage(error: unknown, fallback: string) {
-  if (error instanceof Error) {
+  // Production hides server error details behind a technical English message.
+  if (error instanceof Error && !/Minified React|Server Components render/.test(error.message)) {
     return error.message;
   }
 
@@ -148,6 +154,23 @@ function draftMatches(
   );
 }
 
+// Matches the Tailwind `lg` breakpoint, where the detail sits beside the list.
+const WIDE_QUERY = "(min-width: 1024px)";
+
+function subscribeToWidth(onChange: () => void) {
+  const media = window.matchMedia(WIDE_QUERY);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+function useIsWide() {
+  return useSyncExternalStore(
+    subscribeToWidth,
+    () => window.matchMedia(WIDE_QUERY).matches,
+    () => true,
+  );
+}
+
 type FitnessWorkspaceProps = {
   initialActiveSession: WorkoutSession | null;
   initialExercises: ExerciseSummary[];
@@ -166,7 +189,7 @@ export function FitnessWorkspace({
   const { locale } = useLandingPreferences();
   const copy = dashboardCopy[locale].fitness;
   const commonCopy = dashboardCopy[locale].common;
-  const [query, setQuery] = useState(copy.defaults.searchQuery);
+  const [query, setQuery] = useState("");
   const [results, setResults] = useState<ExerciseSummary[]>(initialExercises);
   const [visibleResultsCount, setVisibleResultsCount] = useState(
     CATALOG_VISIBLE_BATCH_SIZE,
@@ -184,10 +207,8 @@ export function FitnessWorkspace({
   const [selectedExercise, setSelectedExercise] =
     useState<ExerciseDetail | null>(null);
   const [exerciseConfig, setExerciseConfig] = useState(defaultConfig);
-  const [planName, setPlanName] = useState(copy.defaults.planName);
-  const [planDescription, setPlanDescription] = useState(
-    copy.defaults.planDescription,
-  );
+  const [planName, setPlanName] = useState("");
+  const [planDescription, setPlanDescription] = useState("");
   const [catalogState, setCatalogState] = useState<LoadState>("idle");
   const [detailState, setDetailState] = useState<LoadState>("idle");
   const [pendingMutation, setPendingMutation] =
@@ -197,6 +218,14 @@ export function FitnessWorkspace({
     Record<string, SessionExerciseDraft>
   >({});
   const [createPlanSheetOpen, setCreatePlanSheetOpen] = useState(false);
+  const [detailSheetOpen, setDetailSheetOpen] = useState(false);
+  const isWide = useIsWide();
+  const [loadingExerciseId, setLoadingExerciseId] = useState<string | null>(null);
+
+  // The sheet only exists on narrow screens; do not let it reappear after a resize.
+  if (isWide && detailSheetOpen) {
+    setDetailSheetOpen(false);
+  }
   const [notice, setNotice] = useState<Notice | null>(
     initialLoadFailed ? { kind: "error", text: copy.initialLoadError } : null,
   );
@@ -334,6 +363,7 @@ export function FitnessWorkspace({
 
   async function handleSelectExercise(exercise: ExerciseSummary) {
     setDetailState("loading");
+    setLoadingExerciseId(exercise.id);
     setNotice(null);
 
     try {
@@ -341,6 +371,7 @@ export function FitnessWorkspace({
       setSelectedExercise(detail);
       setExerciseConfig(defaultConfig);
       setDetailState("idle");
+      setDetailSheetOpen(true);
     } catch (error) {
       captureClientError(error, {
         action: "get_exercise_detail",
@@ -352,6 +383,8 @@ export function FitnessWorkspace({
         kind: "error",
         text: getErrorMessage(error, copy.fallbackError),
       });
+    } finally {
+      setLoadingExerciseId(null);
     }
   }
 
@@ -375,6 +408,8 @@ export function FitnessWorkspace({
       ]);
       setActivePlan(plan);
       setCreatePlanSheetOpen(false);
+      setPlanName("");
+      setPlanDescription("");
       setNotice({ kind: "success", text: copy.planCreated });
     } catch (error) {
       captureClientError(error, {
@@ -529,6 +564,9 @@ export function FitnessWorkspace({
       const isFirstWorkoutStart = logs.length === 0;
       const session = await startWorkoutSessionAction(activePlan.id);
       setActiveSession(session);
+      if (!isWide) {
+        window.scrollTo({ top: 0 });
+      }
       setActivePlan((currentPlan) =>
         currentPlan?.id === session.workoutPlanId
           ? currentPlan
@@ -889,160 +927,196 @@ export function FitnessWorkspace({
       className="momentum-scope fitness-execution-scope"
       data-momentum-state={fitnessMomentumState}
     >
-      <section className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
-        <div className="max-w-3xl space-y-3">
-          <Badge>{copy.badge}</Badge>
-          <div className="space-y-2">
-            <h1 className="text-[2rem] font-semibold leading-tight tracking-[-0.045em] text-[var(--landing-text)] sm:text-[2.35rem]">
-              {copy.title}
-            </h1>
-            <p className="max-w-2xl text-sm leading-6 text-[var(--landing-text-muted)] sm:text-base sm:leading-7">
-              {copy.description}
-            </p>
-          </div>
-        </div>
-
-        <div className="operational-panel grid grid-cols-3 overflow-hidden rounded-[1.35rem] text-center sm:min-w-[420px] sm:rounded-[28px]">
-          <Metric label={copy.metrics.results} value={results.length} />
-          <Metric label={copy.metrics.plans} value={plans.length} />
-          <Metric
-            label={copy.metrics.inPlan}
-            value={activePlanExercises.length}
-          />
-        </div>
-      </section>
+      <h1 className="sr-only">{copy.badge}</h1>
 
       {notice ? (
-        <StatusNotice aria-live="polite" className="mt-6" variant={notice.kind}>
+        <StatusNotice aria-live="polite" className="mb-4" variant={notice.kind}>
           {notice.text}
         </StatusNotice>
       ) : null}
 
-      <section
-        className="operational-region mt-5 grid gap-5 rounded-[2rem] p-3 sm:mt-6 sm:gap-6 sm:p-4 2xl:grid-cols-[minmax(0,1.05fr)_420px]"
-        data-state={activeSession ? "active" : logs.length > 0 ? "resolved" : plans.length > 0 ? "active" : undefined}
-      >
-        <div className="space-y-5 sm:space-y-6">
-          <Card className="operational-panel overflow-hidden">
-            <CardHeader className="border-b border-[var(--landing-border)] bg-[var(--landing-surface)]">
-              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                <div>
-                  <CardTitle>{copy.catalog.title}</CardTitle>
-                  <p className="mt-2 text-sm leading-6 text-[var(--landing-text-muted)]">
-                    {copy.catalog.description}
-                  </p>
-                </div>
-                <form
-                  className="grid w-full grid-cols-[minmax(0,1fr)_auto] gap-2 lg:max-w-md"
-                  onSubmit={handleSearch}
-                >
-                  <Input
-                    aria-label={copy.catalog.searchAria}
-                    disabled={catalogState === "loading"}
-                    onChange={(event) => setQuery(event.target.value)}
-                    placeholder={copy.catalog.searchPlaceholder}
-                    value={query}
-                  />
-                  <Button disabled={catalogState === "loading"} type="submit">
-                    {catalogState === "loading" ? (
-                      <Loader2 className="size-4 animate-spin" />
-                    ) : (
-                      <Search className="size-4" />
-                    )}
-                    {copy.catalog.searchButton}
-                  </Button>
-                </form>
-              </div>
-            </CardHeader>
+      <section className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)_300px]">
+        <div className="min-w-0 space-y-3">
+          <form className="relative" onSubmit={handleSearch} role="search">
+            <Input
+              aria-label={copy.catalog.searchAria}
+              className="pr-14"
+              disabled={catalogState === "loading"}
+              enterKeyHint="search"
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={copy.catalog.searchPlaceholder}
+              value={query}
+            />
+            <button
+              aria-label={copy.catalog.searchButton}
+              className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-2xl text-[var(--landing-text-muted)] hover:text-[var(--landing-text)]"
+              disabled={catalogState === "loading"}
+              type="submit"
+            >
+              {catalogState === "loading" ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <Search className="size-4" />
+              )}
+            </button>
+          </form>
 
-            <CardContent className="p-0">
-              {results.length === 0 && catalogState !== "loading" ? (
-                <div className="p-6 text-sm text-[var(--landing-text-muted)]">
-                  {copy.catalog.noResults}
-                </div>
-              ) : results.length === 0 && catalogState === "loading" ? (
-                <div className="flex items-center gap-2 p-6 text-sm text-[var(--landing-text-muted)]">
+          {results.length === 0 ? (
+            <p className="flex items-center gap-2 px-3 py-4 text-sm text-[var(--landing-text-muted)]">
+              {catalogState === "loading" ? (
+                <>
                   <Loader2 className="size-4 animate-spin" />
                   {copy.catalog.loading}
-                </div>
+                </>
               ) : (
-                <div className="space-y-4 p-4">
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-sm font-medium text-[var(--landing-text-muted)]">
-                      {copy.catalog.showing(visibleResults.length, results.length)}
-                    </p>
-                  </div>
-
-                  <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                    {visibleResults.map((exercise) => (
-                      <ExerciseResultCard
-                        active={selectedExercise?.id === exercise.id}
-                        commonCopy={commonCopy}
-                        copy={copy}
-                        exercise={exercise}
-                        key={exercise.id}
-                        onSelect={handleSelectExercise}
-                      />
-                    ))}
-                  </div>
-
-                  {hasMoreResults ? (
-                    <div className="border-t border-[var(--landing-border)] pt-4">
-                      <Button
-                        className="w-full sm:w-auto"
-                        onClick={() =>
-                          setVisibleResultsCount((current) =>
-                            Math.min(current + CATALOG_VISIBLE_BATCH_SIZE, results.length),
-                          )
-                        }
-                        type="button"
-                        variant="secondary"
-                      >
-                        {copy.catalog.showMore}
-                      </Button>
-                    </div>
-                  ) : null}
-                </div>
+                copy.catalog.noResults
               )}
-              <p className="text-xs text-[var(--landing-text-muted)]">
-                {copy.catalog.credit}{" "}
-                <a
-                  className="underline"
-                  href="https://github.com/laurentwu/open-exercises-dataset"
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  Open Exercises Dataset
-                </a>{" "}
-                (
-                <a
-                  className="underline"
-                  href="https://creativecommons.org/licenses/by/4.0/"
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  CC BY 4.0
-                </a>
-                )
+            </p>
+          ) : (
+            <>
+              <p className="px-3 text-sm text-[var(--landing-text-muted)]">
+                {copy.catalog.showing(visibleResults.length, results.length)}
               </p>
-            </CardContent>
-          </Card>
+              <ul className="space-y-1">
+                {visibleResults.map((exercise) => (
+                  <li key={exercise.id}>
+                    <ExerciseResultRow
+                      active={selectedExercise?.id === exercise.id}
+                      commonCopy={commonCopy}
+                      exercise={exercise}
+                      loading={loadingExerciseId === exercise.id}
+                      onSelect={handleSelectExercise}
+                    />
+                  </li>
+                ))}
+              </ul>
+              {hasMoreResults ? (
+                <Button
+                  className="w-full"
+                  onClick={() =>
+                    setVisibleResultsCount((current) =>
+                      Math.min(current + CATALOG_VISIBLE_BATCH_SIZE, results.length),
+                    )
+                  }
+                  type="button"
+                  variant="ghost"
+                >
+                  {copy.catalog.showMore}
+                </Button>
+              ) : null}
+            </>
+          )}
 
-          <ExerciseInspector
-            commonCopy={commonCopy}
-            config={exerciseConfig}
-            copy={copy}
-            detailState={detailState}
-            exercise={selectedExercise}
-            onAddExercise={handleAddExercise}
-            onConfigChange={setExerciseConfig}
-            mutationPending={isMutating}
-            planReady={Boolean(activePlan)}
-            saving={pendingMutation?.type === "add-exercise"}
-          />
+          <p className="px-3 text-xs text-[var(--landing-text-muted)]">
+            {copy.catalog.credit}{" "}
+            <a
+              className="underline"
+              href="https://github.com/laurentwu/open-exercises-dataset"
+              rel="noreferrer"
+              target="_blank"
+            >
+              Open Exercises Dataset
+            </a>{" "}
+            (
+            <a
+              className="underline"
+              href="https://creativecommons.org/licenses/by/4.0/"
+              rel="noreferrer"
+              target="_blank"
+            >
+              CC BY 4.0
+            </a>
+            )
+          </p>
         </div>
 
-        <WorkoutBuilder
+        {isWide ? (
+          <div className="min-w-0 self-start overflow-y-auto rounded-[1.5rem] bg-[var(--landing-surface)] lg:sticky lg:top-28 lg:max-h-[calc(100dvh-8rem)]">
+            {selectedExercise ? (
+              <>
+                <div className="space-y-4 p-5">
+                  <h2 className="sr-only">{selectedExercise.name}</h2>
+                  <ExerciseDetailBody
+                    commonCopy={commonCopy}
+                    config={exerciseConfig}
+                    copy={copy}
+                    exercise={selectedExercise}
+                    onConfigChange={setExerciseConfig}
+                    showName
+                  />
+                </div>
+                <div className="sticky bottom-0 bg-[var(--landing-surface)] px-5 py-4">
+                  <AddExerciseButton
+                    copy={copy}
+                    disabled={!activePlan || !selectedExercise.internalId || isMutating}
+                    hint={activePlan ? null : copy.createPlanFirst}
+                    onClick={handleAddExercise}
+                    saving={pendingMutation?.type === "add-exercise"}
+                  />
+                </div>
+              </>
+            ) : (
+              <div className="flex min-h-[420px] flex-col items-center justify-center gap-3 p-8 text-center">
+                {detailState === "loading" ? (
+                  <Loader2 className="size-6 animate-spin text-[var(--landing-text-muted)]" />
+                ) : (
+                  <Dumbbell className="size-8 text-[var(--landing-text-muted)]" />
+                )}
+                <p className="text-sm text-[var(--landing-text-muted)]">
+                  {detailState === "loading"
+                    ? copy.inspector.loadingDetails
+                    : copy.inspector.emptyTitle}
+                </p>
+              </div>
+            )}
+          </div>
+        ) : selectedExercise ? (
+          <Modal
+            footer={
+              <div className="w-full space-y-3">
+              {notice ? (
+                <StatusNotice aria-live="polite" variant={notice.kind}>
+                  {notice.text}
+                </StatusNotice>
+              ) : null}
+              <AddExerciseButton
+                copy={copy}
+                disabled={!activePlan || !selectedExercise.internalId || isMutating}
+                hint={activePlan ? null : copy.createPlanFirst}
+                onClick={handleAddExercise}
+                saving={pendingMutation?.type === "add-exercise"}
+              />
+              </div>
+            }
+            onOpenChange={setDetailSheetOpen}
+            open={detailSheetOpen}
+            title={selectedExercise.name}
+          >
+            <div
+              className={cn(
+                "space-y-5 overflow-y-auto",
+                notice ? "max-h-[calc(100dvh-25rem)]" : "max-h-[calc(100dvh-19rem)]",
+              )}
+            >
+              <ExerciseDetailBody
+                commonCopy={commonCopy}
+                config={exerciseConfig}
+                copy={copy}
+                exercise={selectedExercise}
+                onConfigChange={setExerciseConfig}
+              />
+            </div>
+          </Modal>
+        ) : null}
+
+        <div
+          className={cn(
+            "min-w-0 lg:col-span-2 xl:col-span-1",
+            activeSession && "order-first lg:order-none",
+          )}
+        >
+          <WorkoutBuilder
+            createPlanError={notice?.kind === "error" ? notice.text : null}
           activePlan={activePlan}
           activeSession={activeSession}
           activeSessionExercises={activeSessionExercises}
@@ -1069,7 +1143,10 @@ export function FitnessWorkspace({
           startingWorkout={pendingMutation?.type === "start-workout"}
           workoutSessionPlanId={activeSession?.workoutPlanId ?? null}
           onCreatePlan={handleCreatePlan}
-          onCreatePlanSheetOpenChange={setCreatePlanSheetOpen}
+          onCreatePlanSheetOpenChange={(open) => {
+              setNotice(null);
+              setCreatePlanSheetOpen(open);
+            }}
           onCancelWorkout={handleCancelWorkout}
           onFinishWorkout={handleFinishWorkout}
           onPlanDescriptionChange={setPlanDescription}
@@ -1080,307 +1157,203 @@ export function FitnessWorkspace({
           onSelectPlan={setActivePlan}
           onStartWorkout={handleStartWorkout}
           remainingExerciseCount={remainingExerciseCount}
-        />
+          />
+        </div>
       </section>
     </div>
   );
 }
 
-function Metric({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="border-r border-[var(--landing-border)] px-4 py-4 last:border-r-0">
-      <p className="operational-number text-xl font-semibold tracking-tight sm:text-2xl">
-        {value}
-      </p>
-      <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--landing-text-muted)] sm:text-[11px] sm:tracking-[0.18em]">
-        {label}
-      </p>
-    </div>
-  );
-}
-
-function ExerciseResultCard({
+function ExerciseResultRow({
   active,
   commonCopy,
-  copy,
   exercise,
+  loading,
   onSelect,
 }: {
   active: boolean;
   commonCopy: CommonCopy;
-  copy: FitnessCopy;
   exercise: ExerciseSummary;
+  loading: boolean;
   onSelect: (exercise: ExerciseSummary) => void;
 }) {
   return (
     <button
+      aria-pressed={active}
       className={cn(
-        "group flex min-h-0 flex-row gap-3 rounded-[1.25rem] border border-[var(--landing-border)] bg-[var(--landing-bg-elevated)] p-3 text-left text-[var(--landing-text)] shadow-[var(--landing-chip-inset-shadow)] backdrop-blur transition-[border-color,box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:border-[var(--landing-border-strong)] hover:shadow-[var(--landing-hover-shadow-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--landing-accent-strong)] sm:min-h-[320px] sm:flex-col sm:gap-0 sm:rounded-[24px] sm:p-4",
-        active &&
-          "border-[var(--landing-border-strong)] ring-1 ring-inset ring-[var(--landing-border-strong)]",
+        "flex w-full items-center gap-3 rounded-2xl p-2.5 text-left transition-colors hover:bg-[var(--landing-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--landing-accent-strong)]",
+        active && "bg-[var(--landing-surface-strong)] hover:bg-[var(--landing-surface-strong)]",
       )}
       onClick={() => onSelect(exercise)}
       type="button"
     >
-      <ExerciseMedia
-        className="h-24 w-24 shrink-0 sm:h-auto sm:w-auto sm:shrink sm:aspect-[4/3]"
-        exercise={exercise}
-        mode="thumbnail"
-      />
-      <div className="flex flex-1 flex-col justify-between gap-3 sm:mt-4 sm:gap-4">
-        <div className="space-y-3">
-          <div className="flex items-start justify-between gap-3">
-            <h3 className="text-base font-semibold leading-tight tracking-tight sm:text-lg">
-              {exercise.name}
-            </h3>
-            {!exercise.imageUrl && (exercise.gifUrl || exercise.videoUrl) ? (
-              <Play className="mt-1 size-4 shrink-0 text-[var(--landing-accent)]" />
-            ) : null}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Badge variant="muted">
-              {getMetaValue(exercise.bodyPart, commonCopy.notSpecified)}
-            </Badge>
-            {exercise.target !== exercise.bodyPart ? (
-              <Badge variant="muted">
-                {getMetaValue(exercise.target, commonCopy.notSpecified)}
-              </Badge>
-            ) : null}
-          </div>
-        </div>
-        <p className="text-sm text-[var(--landing-text-muted)]">
-          {copy.catalog.equipment(
-            getMetaValue(exercise.equipment, commonCopy.notSpecified),
-          )}
-        </p>
-      </div>
+      <ExerciseMedia className="size-14 shrink-0 rounded-xl" exercise={exercise} />
+      <span className="min-w-0 flex-1 break-words">
+        <span className="block text-sm font-medium">{exercise.name}</span>
+        <span className="mt-0.5 block text-sm text-[var(--landing-text-muted)]">
+          {getMetaValue(exercise.bodyPart, commonCopy.notSpecified)},{" "}
+          {getMetaValue(exercise.equipment, commonCopy.notSpecified).toLowerCase()}
+        </span>
+      </span>
+      {loading ? <Loader2 className="size-4 shrink-0 animate-spin" /> : null}
     </button>
   );
 }
 
-function ExerciseInspector({
+function ExerciseDetailBody({
   commonCopy,
   config,
   copy,
-  detailState,
   exercise,
-  mutationPending,
-  onAddExercise,
   onConfigChange,
-  planReady,
-  saving,
+  showName = false,
 }: {
   commonCopy: CommonCopy;
   config: ExerciseConfig;
   copy: FitnessCopy;
-  detailState: LoadState;
-  exercise: ExerciseDetail | null;
-  mutationPending: boolean;
-  onAddExercise: () => void;
+  exercise: ExerciseDetail;
   onConfigChange: (config: ExerciseConfig) => void;
-  planReady: boolean;
-  saving: boolean;
+  showName?: boolean;
 }) {
-  if (!exercise) {
-    return (
-      <Card className="border-dashed bg-[var(--landing-surface)] shadow-none">
-        <CardContent className="flex min-h-[260px] flex-col items-center justify-center gap-3 p-8 text-center">
-          <Activity className="size-8 text-[var(--landing-accent)]" />
-          <div className="space-y-1">
-            <h2 className="text-xl font-semibold tracking-tight">
-              {copy.inspector.emptyTitle}
-            </h2>
-            <p className="max-w-md text-sm leading-6 text-[var(--landing-text-muted)]">
-              {copy.inspector.emptyDescription}
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  const bodyPart = getMetaValue(exercise.bodyPart, commonCopy.notSpecified);
   const target = getMetaValue(exercise.target, commonCopy.notSpecified);
-  const equipment = getMetaValue(exercise.equipment, commonCopy.notSpecified);
-  const muscleGroups = Array.from(
-    new Set(
-      [exercise.bodyPart, exercise.target, ...exercise.secondaryMuscles]
-        .map((item) => item?.trim())
-        .filter((item): item is string => Boolean(item)),
-    ),
-  );
-  const metadata = [
-    {
-      label: copy.inspector.difficulty,
-      value: getMetaValue(exercise.difficulty, copy.inspector.difficultyFallback),
-    },
-    {
-      label: copy.inspector.category,
-      value: getMetaValue(exercise.category, copy.inspector.categoryFallback),
-    },
-    {
-      label: copy.inspector.equipment,
-      value: equipment,
-    },
-  ];
+  const secondary = exercise.secondaryMuscles.map((muscle) => muscle.trim()).filter(Boolean);
 
   return (
-    <Card className="overflow-hidden">
-      <div className="grid gap-0 lg:grid-cols-[minmax(280px,0.9fr)_minmax(0,1.1fr)]">
-        <div className="space-y-4 border-b border-[var(--landing-border)] bg-[var(--landing-surface-alt)] p-4 sm:p-5 lg:border-b-0 lg:border-r">
-          <ExerciseMedia
-            className="aspect-[4/3]"
-            exercise={exercise}
-            large
-            mode="detail"
-          />
-
-          <div className="rounded-[1.25rem] border border-[var(--landing-border)] bg-[var(--landing-bg-elevated)] p-4 shadow-[var(--landing-chip-inset-shadow)]">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--landing-text-faint)]">
-              {copy.inspector.contextTitle}
-            </p>
-            <p className="mt-2 text-sm leading-6 text-[var(--landing-text-muted)]">
-              {copy.inspector.contextDescription(bodyPart, target, equipment)}
-            </p>
-          </div>
-
-          <div className="rounded-[1.25rem] border border-[var(--landing-border)] bg-[var(--landing-bg-elevated)] p-4 shadow-[var(--landing-chip-inset-shadow)]">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--landing-text-faint)]">
-              {copy.inspector.muscleGroupsTitle}
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {(muscleGroups.length > 0 ? muscleGroups : [commonCopy.notSpecified]).map((muscle) => (
-                <Badge key={muscle} variant="muted" className="normal-case tracking-normal">
-                  {muscle}
-                </Badge>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-[1.25rem] border border-[var(--landing-border)] bg-[var(--landing-bg-elevated)] p-4 shadow-[var(--landing-chip-inset-shadow)]">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--landing-text-faint)]">
-              {copy.inspector.metadataTitle}
-            </p>
-            <div className="mt-3 grid gap-2 sm:grid-cols-3 lg:grid-cols-1">
-              {metadata.map((item) => (
-                <DetailMetaBlock
-                  key={item.label}
-                  label={item.label}
-                  value={item.value}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-        <div className="space-y-4 p-4 sm:space-y-5 sm:p-6">
-          <div className="space-y-3">
-            <Badge>{copy.inspector.selected}</Badge>
-            <div className="space-y-2">
-              <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                {exercise.name}
-              </h2>
-              <p className="text-sm leading-6 text-[var(--landing-text-muted)]">
-                {(target === bodyPart ? [bodyPart, equipment] : [bodyPart, target, equipment]).join(commonCopy.slashSeparator)}
-              </p>
-            </div>
-          </div>
-
-          <section className="rounded-[1.25rem] border border-[var(--landing-border)] bg-[var(--landing-surface)] p-4 shadow-[var(--landing-chip-inset-shadow)]">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-sm font-semibold text-[var(--landing-text)]">
-                {copy.inspector.executionTitle}
-              </p>
-              {detailState === "loading" ? (
-                <span className="flex items-center gap-2 text-xs font-medium text-[var(--landing-text-muted)]">
-                  <Loader2 className="size-3.5 animate-spin" />
-                  {copy.inspector.loadingDetails}
-                </span>
-              ) : null}
-            </div>
-
-            {exercise.instructions.length > 0 ? (
-              <div className="mt-3">
-                <Disclosure
-                  className="sm:hidden"
-                  summary={copy.inspector.formNotes}
-                >
-                  <InstructionList exercise={exercise} />
-                </Disclosure>
-                <div className="hidden sm:block">
-                  <InstructionList exercise={exercise} />
-                </div>
-              </div>
-            ) : null}
-          </section>
-
-          <section className="space-y-4 rounded-[1.25rem] border border-[var(--landing-border)] bg-[var(--landing-surface)] p-4 shadow-[var(--landing-chip-inset-shadow)]">
-            <p className="text-sm font-semibold text-[var(--landing-text)]">
-              {copy.inspector.setupTitle}
-            </p>
-            <div className="grid grid-cols-3 gap-2 sm:gap-3">
-              <NumberField
-                label={copy.inspector.sets}
-                min={1}
-                onChange={(sets) => onConfigChange({ ...config, sets })}
-                value={config.sets}
-              />
-              <NumberField
-                label={copy.inspector.reps}
-                min={1}
-                onChange={(reps) => onConfigChange({ ...config, reps })}
-                value={config.reps}
-              />
-              <NumberField
-                label={copy.inspector.restSeconds}
-                min={0}
-                onChange={(restSeconds) =>
-                  onConfigChange({ ...config, restSeconds })
-                }
-                value={config.restSeconds}
-              />
-            </div>
-
-            <label className="block space-y-2 text-sm font-medium">
-              <span>{copy.inspector.notes}</span>
-              <textarea
-                className="min-h-20 w-full resize-none rounded-2xl border border-[var(--landing-border)] bg-[var(--landing-bg-elevated)] px-4 py-3 text-sm outline-none placeholder:text-[var(--landing-text-faint)] focus:border-[var(--landing-accent-strong)] focus:ring-4 focus:ring-[var(--landing-accent-soft)] sm:min-h-24"
-                onChange={(event) =>
-                  onConfigChange({ ...config, notes: event.target.value })
-                }
-                placeholder={copy.inspector.notesPlaceholder}
-                value={config.notes}
-              />
-            </label>
-
-            <Button
-              className="w-full sm:w-auto"
-              disabled={!planReady || !exercise.internalId || mutationPending}
-              onClick={onAddExercise}
-              size="lg"
-            >
-              {saving ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <Plus className="size-4" />
-              )}
-              {copy.inspector.addToWorkout}
-            </Button>
-          </section>
-        </div>
+    <>
+      <ExerciseMedia
+        className="aspect-[16/9] w-full rounded-2xl border-0 bg-white lg:aspect-auto lg:h-56"
+        exercise={exercise}
+        large
+        mode="detail"
+      />
+      <div className="break-words">
+        {showName ? (
+          <p aria-hidden="true" className="text-2xl font-semibold tracking-tight">
+            {exercise.name}
+          </p>
+        ) : null}
+        <p className="mt-1 text-sm leading-6 text-[var(--landing-text-muted)]">
+          {target}.
+          {secondary.length > 0
+            ? ` ${copy.inspector.alsoUses(secondary.join(", ").toLowerCase())}`
+            : ""}
+        </p>
       </div>
-    </Card>
+
+      {exercise.instructions.length > 0 ? <InstructionList exercise={exercise} /> : null}
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <Stepper
+          copy={copy}
+          label={copy.inspector.sets}
+          min={1}
+          onChange={(sets) => onConfigChange({ ...config, sets })}
+          value={config.sets}
+        />
+        <Stepper
+          copy={copy}
+          label={copy.inspector.reps}
+          min={1}
+          onChange={(reps) => onConfigChange({ ...config, reps })}
+          value={config.reps}
+        />
+        <Stepper
+          className="col-span-2 sm:col-span-1"
+          copy={copy}
+          label={copy.inspector.restSeconds}
+          min={0}
+          onChange={(restSeconds) => onConfigChange({ ...config, restSeconds })}
+          step={15}
+          value={config.restSeconds}
+        />
+      </div>
+
+      <Disclosure summary={copy.inspector.notes}>
+        <textarea
+          aria-label={copy.inspector.notes}
+          className="min-h-20 w-full resize-none rounded-2xl border border-[var(--landing-border)] bg-[var(--landing-bg-elevated)] px-4 py-3 text-sm outline-none placeholder:text-[var(--landing-text-faint)] focus:border-[var(--landing-accent-strong)]"
+          onChange={(event) => onConfigChange({ ...config, notes: event.target.value })}
+          placeholder={copy.inspector.notesPlaceholder}
+          value={config.notes}
+        />
+      </Disclosure>
+    </>
   );
 }
 
-function DetailMetaBlock({ label, value }: { label: string; value: string }) {
+function Stepper({
+  className,
+  copy,
+  label,
+  min,
+  onChange,
+  step = 1,
+  value,
+}: {
+  className?: string;
+  copy: FitnessCopy;
+  label: string;
+  min: number;
+  onChange: (value: number) => void;
+  step?: number;
+  value: number;
+}) {
+  const buttonClass =
+    "flex size-11 shrink-0 items-center justify-center rounded-xl text-[var(--landing-text-muted)] hover:text-[var(--landing-text)] disabled:opacity-40";
+
   return (
-    <div className="rounded-[1rem] border border-[var(--landing-border)] bg-[var(--landing-bg-elevated)] px-3 py-3">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--landing-text-faint)]">
-        {label}
-      </p>
-      <p className="mt-1 text-sm font-medium text-[var(--landing-text)]">
-        {value}
-      </p>
+    <div className={cn("min-w-0 space-y-2", className)}>
+      <p className="text-sm text-[var(--landing-text-muted)]">{label}</p>
+      <div className="flex items-center rounded-2xl bg-[var(--landing-surface-strong)]">
+        <button
+          aria-label={copy.inspector.decrease(label)}
+          className={buttonClass}
+          disabled={value <= min}
+          onClick={() => onChange(Math.max(min, value - step))}
+          type="button"
+        >
+          <Minus className="size-4" />
+        </button>
+        <NumberInput
+          aria-label={label}
+          className="min-w-0 flex-1 border-0 bg-transparent px-0 text-center text-lg font-semibold shadow-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+          min={min}
+          onValueChange={onChange}
+          value={value}
+        />
+        <button
+          aria-label={copy.inspector.increase(label)}
+          className={buttonClass}
+          onClick={() => onChange(value + step)}
+          type="button"
+        >
+          <Plus className="size-4" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function AddExerciseButton({
+  copy,
+  disabled,
+  hint,
+  onClick,
+  saving,
+}: {
+  copy: FitnessCopy;
+  disabled: boolean;
+  hint: string | null;
+  onClick: () => void;
+  saving: boolean;
+}) {
+  return (
+    <div className="w-full space-y-2">
+      {hint ? <p className="text-center text-sm text-[var(--landing-text-muted)]">{hint}</p> : null}
+      <Button className="w-full" disabled={disabled} onClick={onClick} size="lg" type="button">
+        {saving ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
+        {copy.inspector.addToWorkout}
+      </Button>
     </div>
   );
 }
@@ -1393,6 +1366,7 @@ function WorkoutBuilder({
   cancellingWorkout,
   commonCopy,
   copy,
+  createPlanError,
   createPlanSheetOpen,
   creatingPlan,
   finishingWorkout,
@@ -1427,6 +1401,7 @@ function WorkoutBuilder({
   cancellingWorkout: boolean;
   commonCopy: CommonCopy;
   copy: FitnessCopy;
+  createPlanError: string | null;
   createPlanSheetOpen: boolean;
   creatingPlan: boolean;
   finishingWorkout: boolean;
@@ -1459,117 +1434,43 @@ function WorkoutBuilder({
   workoutSessionPlanId: string | null;
 }) {
   return (
-    <aside className="space-y-5 sm:space-y-6 2xl:sticky 2xl:top-28 2xl:self-start">
-      <div className="sm:hidden">
-        <MobileSheet
-          description={copy.builder.description}
-          open={createPlanSheetOpen}
-          title={copy.builder.title}
-          trigger={
-            <Button className="w-full" size="lg">
-              <Plus className="size-4" />
-              {copy.builder.savePlan}
-            </Button>
-          }
-          onOpenChange={onCreatePlanSheetOpenChange}
-        >
-          <WorkoutPlanForm
-            copy={copy}
-            creatingPlan={creatingPlan}
-            guided
-            mutationPending={mutationPending}
-            planDescription={planDescription}
-            planName={planName}
-            onCreatePlan={onCreatePlan}
-            onPlanDescriptionChange={onPlanDescriptionChange}
-            onPlanNameChange={onPlanNameChange}
-          />
-        </MobileSheet>
-      </div>
+    <aside className="space-y-6">
+      <Modal
+        onOpenChange={onCreatePlanSheetOpenChange}
+        open={createPlanSheetOpen}
+        title={copy.plan.newPlan}
+      >
+        {createPlanError ? (
+          <StatusNotice aria-live="polite" className="mb-4" variant="error">
+            {createPlanError}
+          </StatusNotice>
+        ) : null}
+        <WorkoutPlanForm
+          copy={copy}
+          creatingPlan={creatingPlan}
+          mutationPending={mutationPending}
+          planDescription={planDescription}
+          planName={planName}
+          onCreatePlan={onCreatePlan}
+          onPlanDescriptionChange={onPlanDescriptionChange}
+          onPlanNameChange={onPlanNameChange}
+        />
+      </Modal>
 
-      <Card className="operational-panel hidden sm:block">
-        <CardHeader>
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-2xl bg-[var(--landing-accent-soft)] text-[var(--landing-accent)]">
-              <Save className="size-5" />
-            </div>
-            <div>
-              <CardTitle>{copy.builder.title}</CardTitle>
-              <p className="mt-1 text-sm text-[var(--landing-text-muted)]">
-                {copy.builder.description}
-              </p>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <WorkoutPlanForm
-            copy={copy}
-            creatingPlan={creatingPlan}
-            mutationPending={mutationPending}
-            planDescription={planDescription}
-            planName={planName}
-            onCreatePlan={onCreatePlan}
-            onPlanDescriptionChange={onPlanDescriptionChange}
-            onPlanNameChange={onPlanNameChange}
-          />
-        </CardContent>
-      </Card>
-
-      {plans.length > 0 ? (
-        <div className="flex gap-2 overflow-x-auto pb-1">
-          {plans.map((plan) => (
-            <button
-              className={cn(
-                "min-h-11 shrink-0 rounded-full border px-3 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0",
-                activePlan?.id === plan.id
-                  ? "border-[var(--landing-accent-strong)] bg-[var(--landing-accent-soft)] text-[var(--landing-accent)]"
-                  : "border-[var(--landing-border)] bg-[var(--landing-surface)] text-[var(--landing-text-muted)] hover:bg-[var(--landing-surface-strong)]",
-              )}
-              key={plan.id}
-              disabled={
-                mutationPending ||
-                (workoutSessionPlanId !== null && workoutSessionPlanId !== plan.id)
-              }
-              onClick={() => onSelectPlan(plan)}
-              type="button"
-            >
-              {plan.name}
-            </button>
-          ))}
+      <div className="space-y-4">
+        <div className="break-words">
+          <h2 className="text-2xl font-semibold tracking-tight">
+            {activePlan?.name ?? copy.builder.noWorkout}
+          </h2>
+          <p className="mt-1 text-sm text-[var(--landing-text-muted)]">
+            {activeSession
+              ? copy.session.startedAt(new Date(activeSession.startedAt).toLocaleString())
+              : copy.plan.count(sortedPlanExercises.length)}
+          </p>
         </div>
-      ) : null}
 
-      <Card className={cn("operational-panel overflow-hidden", !activeSession && logs.length > 0 && "operational-surface-quiet")}>
-        <CardHeader className="border-b border-[var(--landing-border)] bg-[var(--landing-surface)]">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <CardTitle>
-                {activeSession
-                  ? copy.session.activeTitle(activePlan?.name ?? copy.builder.noWorkout)
-                  : activePlan?.name ?? copy.builder.noWorkout}
-              </CardTitle>
-              <p className="mt-2 text-sm leading-6 text-[var(--landing-text-muted)]">
-                {activeSession
-                  ? copy.session.startedAt(
-                      new Date(activeSession.startedAt).toLocaleString(),
-                    )
-                  : activePlan?.description || copy.builder.noWorkoutDescription}
-              </p>
-            </div>
-            <Badge variant={activeSession ? "success" : "muted"}>
-              {activeSession ? copy.session.inProgress : sortedPlanExercises.length}
-            </Badge>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-3 p-4">
-          {sortedPlanExercises.length === 0 ? (
-            <div className="rounded-[24px] border border-dashed border-[var(--landing-border)] bg-[var(--landing-surface)] p-5 text-sm leading-6 text-[var(--landing-text-muted)]">
-              {activePlan
-                ? copy.builder.emptyPlan
-                : copy.builder.noWorkoutDescription}
-            </div>
-          ) : (
-            <>
+        {activeSession ? (
+          <div className="space-y-3">
               <div className={cn(
                 "rounded-[1.25rem] border border-[var(--landing-border)] bg-[var(--landing-bg-elevated)] px-4 py-3 sm:rounded-[1.5rem]",
                 activeSession && "operational-active",
@@ -1608,29 +1509,8 @@ function WorkoutBuilder({
                   {copy.builder.progressRemaining(remainingExerciseCount)}
                 </p>
               </div>
-              {!activeSession ? (
-                <div className="space-y-3">
-                  <div className="rounded-[1.25rem] border border-[var(--landing-border)] bg-[var(--landing-surface)] px-4 py-4 text-sm text-[var(--landing-text-muted)]">
-                    <div className="flex items-start gap-3">
-                      <Clock3 className="mt-0.5 size-4 shrink-0 text-[var(--landing-accent)]" />
-                      <p>{copy.session.resumeHint}</p>
-                    </div>
-                  </div>
+                <div className="flex flex-col gap-2">
                   <Button
-                    className="w-full"
-                    disabled={mutationPending || !activePlan || sortedPlanExercises.length === 0}
-                    onClick={onStartWorkout}
-                    size="lg"
-                    type="button"
-                  >
-                    {startingWorkout ? <Loader2 className="size-4 animate-spin" /> : <Activity className="size-4" />}
-                    {copy.session.startAction}
-                  </Button>
-                </div>
-              ) : (
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <Button
-                    className="flex-1"
                     disabled={
                       mutationPending ||
                       activeSessionExercises.length === 0 ||
@@ -1643,7 +1523,6 @@ function WorkoutBuilder({
                     {copy.session.finishAction}
                   </Button>
                   <Button
-                    className="flex-1"
                     disabled={mutationPending || savingSessionExerciseIds.length > 0}
                     onClick={onCancelWorkout}
                     type="button"
@@ -1653,9 +1532,7 @@ function WorkoutBuilder({
                     {copy.session.cancelAction}
                   </Button>
                 </div>
-              )}
-              {activeSession
-                ? activeSessionExercises.map((item, index) => {
+              {activeSessionExercises.map((item) => {
                     const completed = item.completed;
 
                     return (
@@ -1674,11 +1551,8 @@ function WorkoutBuilder({
                             exercise={item}
                           />
                           <div className="min-w-0 flex-1">
-                            <div className="flex items-start justify-between gap-3">
+                            <div className="space-y-3">
                               <div>
-                                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--landing-text-muted)]">
-                                  {String(index + 1).padStart(2, "0")}
-                                </p>
                                 <h3 className="mt-1 font-semibold tracking-tight">
                                   {item.name}
                                 </h3>
@@ -1698,7 +1572,7 @@ function WorkoutBuilder({
                               <button
                                 aria-pressed={completed}
                                 className={cn(
-                                  "inline-flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm font-medium transition",
+                                  "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border px-3 text-sm font-medium transition",
                                   completed
                                     ? "border-[var(--landing-accent-strong)] bg-[var(--landing-accent-soft)] text-[var(--landing-accent)]"
                                     : "border-[var(--landing-border)] bg-[var(--landing-bg-elevated)] text-[var(--landing-text-muted)]",
@@ -1786,111 +1660,112 @@ function WorkoutBuilder({
                         ) : null}
                       </div>
                     );
-                  })
-                : sortedPlanExercises.map((item, index) => (
-                    <div
-                      className="rounded-[1.25rem] border border-[var(--landing-border)] bg-[var(--landing-surface)] p-4 sm:rounded-[24px]"
-                      key={item.id}
-                    >
-                      <div className="flex items-start gap-3">
-                        <ExerciseMedia
-                          className="h-20 w-20 shrink-0 rounded-[1rem]"
-                          exercise={item.exercise}
-                          mode="thumbnail"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-start justify-between gap-3">
-                            <div>
-                              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--landing-text-muted)]">
-                                {String(index + 1).padStart(2, "0")}
-                              </p>
-                              <h3 className="mt-1 font-semibold tracking-tight">
-                                {item.exercise.name}
-                              </h3>
-                              <p className="mt-1 text-sm text-[var(--landing-text-muted)]">
-                                {Array.from(new Set([
-                                  getMetaValue(
-                                    item.exercise.bodyPart,
-                                    commonCopy.notSpecified,
-                                  ),
-                                  getMetaValue(
-                                    item.exercise.target,
-                                    commonCopy.notSpecified,
-                                  ),
-                                ])).join(commonCopy.slashSeparator)}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="mt-4 grid grid-cols-3 gap-2 text-sm">
-                        <MiniStat label={copy.builder.sets} value={item.sets ?? "-"} />
-                        <MiniStat label={copy.builder.reps} value={item.reps ?? "-"} />
-                        <MiniStat
-                          label={copy.builder.rest}
-                          value={item.restSeconds ? `${item.restSeconds}s` : "-"}
-                        />
-                      </div>
-                      {item.notes ? (
-                        <>
-                          <Disclosure className="mt-3 sm:hidden" summary={copy.builder.notes}>
-                            <p className="text-sm leading-6 text-[var(--landing-text-muted)]">
-                              {item.notes}
-                            </p>
-                          </Disclosure>
-                          <p className="mt-3 hidden text-sm leading-6 text-[var(--landing-text-muted)] sm:block">
-                            {item.notes}
-                          </p>
-                        </>
-                      ) : null}
-                      <Button
-                        aria-label={`Remove ${item.exercise.name}`}
-                        className="mt-3 w-full sm:w-auto"
-                        disabled={mutationPending}
-                        onClick={() => onRemoveExercise(item.id)}
-                        size="sm"
-                        type="button"
-                        variant="ghost"
-                      >
-                        {pendingRemovalId === item.id ? (
-                          <Loader2 className="size-4 animate-spin" />
-                        ) : (
-                          <Trash2 className="size-4" />
-                        )}
-                      </Button>
-                    </div>
-                  ))}
-            </>
-          )}
-        </CardContent>
-      </Card>
+                  })}
+          </div>
+        ) : null}
 
+        {!activeSession && sortedPlanExercises.length > 0 ? (
+          <>
+            <ul className="space-y-3">
+              {sortedPlanExercises.map((item) => (
+                <li className="flex items-center gap-3" key={item.id}>
+                  <ExerciseMedia className="size-14 shrink-0 rounded-xl" exercise={item.exercise} />
+                  <div className="min-w-0 flex-1 break-words">
+                    <p className="text-sm font-medium">{item.exercise.name}</p>
+                    <p className="text-sm text-[var(--landing-text-muted)]">
+                      {copy.plan.setsOfReps(item.sets ?? 1, item.reps ?? 1)}
+                      {item.restSeconds ? ` · ${item.restSeconds} s` : ""}
+                    </p>
+                    {item.notes ? (
+                      <p className="text-xs text-[var(--landing-text-muted)]">{item.notes}</p>
+                    ) : null}
+                  </div>
+                  <button
+                    aria-label={copy.plan.remove(item.exercise.name)}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-xl text-[var(--landing-text-muted)] hover:bg-[var(--landing-surface)] hover:text-[var(--landing-text)] disabled:opacity-40"
+                    disabled={mutationPending}
+                    onClick={() => onRemoveExercise(item.id)}
+                    type="button"
+                  >
+                    {pendingRemovalId === item.id ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <Trash2 className="size-4" />
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <Button
+              className="w-full"
+              disabled={mutationPending || !activePlan}
+              onClick={onStartWorkout}
+              size="lg"
+              type="button"
+            >
+              {startingWorkout ? <Loader2 className="size-4 animate-spin" /> : <Play className="size-4" />}
+              {copy.session.startAction}
+            </Button>
+          </>
+        ) : null}
+
+        {!activeSession && sortedPlanExercises.length === 0 ? (
+          <p className="text-sm leading-6 text-[var(--landing-text-muted)]">
+            {activePlan ? copy.builder.emptyPlan : copy.builder.noWorkoutDescription}
+          </p>
+        ) : null}
+
+        {plans.length > 1 ? (
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {plans.map((plan) => (
+              <button
+                aria-pressed={activePlan?.id === plan.id}
+                className={cn(
+                  "min-h-11 max-w-[16rem] shrink-0 truncate rounded-full px-4 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60",
+                  activePlan?.id === plan.id
+                    ? "bg-[var(--landing-surface-strong)] text-[var(--landing-text)]"
+                    : "text-[var(--landing-text-muted)] hover:bg-[var(--landing-surface)]",
+                )}
+                disabled={
+                  mutationPending ||
+                  (workoutSessionPlanId !== null && workoutSessionPlanId !== plan.id)
+                }
+                key={plan.id}
+                onClick={() => onSelectPlan(plan)}
+                type="button"
+              >
+                {plan.name}
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        <Button
+          className="w-full"
+          onClick={() => onCreatePlanSheetOpenChange(true)}
+          type="button"
+          variant="ghost"
+        >
+          <Plus className="size-4" />
+          {copy.plan.newPlan}
+        </Button>
+      </div>
+
+      {logs.length > 0 ? (
       <Card className={cn("operational-panel overflow-hidden", logs.length > 0 && !activeSession && "operational-surface-quiet")}>
         <CardHeader className="border-b border-[var(--landing-border)] bg-[var(--landing-surface)]">
           <div className="flex items-start justify-between gap-4">
             <div>
               <CardTitle>{copy.logs.title}</CardTitle>
-              <p className="mt-2 text-sm leading-6 text-[var(--landing-text-muted)]">
-                {copy.logs.description}
-              </p>
             </div>
             <Badge variant="muted">{logs.length}</Badge>
           </div>
         </CardHeader>
         <CardContent className="space-y-3 p-4">
-          {logs.length === 0 ? (
-            <div className="rounded-[24px] border border-dashed border-[var(--landing-border)] bg-[var(--landing-surface)] p-5 text-sm leading-6 text-[var(--landing-text-muted)]">
-              <p className="font-medium text-[var(--landing-text)]">
-                {copy.logs.empty}
-              </p>
-              <p className="mt-1 text-[var(--landing-text-soft)]">
-                {copy.logs.emptyHint}
-              </p>
-            </div>
-          ) : (
+          {
             logs.slice(0, 5).map((log) => (
               <Link
-                className="block rounded-[20px] border border-[var(--landing-border)] bg-[var(--landing-surface)] p-4 text-sm transition hover:border-[var(--landing-border-strong)] hover:bg-[var(--landing-bg-elevated)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--landing-border-strong)]"
+                className="block min-w-0 break-words rounded-[20px] border border-[var(--landing-border)] bg-[var(--landing-surface)] p-4 text-sm transition hover:border-[var(--landing-border-strong)] hover:bg-[var(--landing-bg-elevated)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--landing-border-strong)]"
                 href={`/dashboard/fitness/history/${log.id}`}
                 key={log.id}
               >
@@ -1970,9 +1845,10 @@ function WorkoutBuilder({
                 </div>
               </Link>
             ))
-          )}
+          }
         </CardContent>
       </Card>
+      ) : null}
     </aside>
   );
 }
@@ -2134,21 +2010,9 @@ function InstructionList({ exercise }: { exercise: ExerciseDetail }) {
   );
 }
 
-function MiniStat({ label, value }: { label: string; value: number | string }) {
-  return (
-    <div className="rounded-2xl bg-[var(--landing-surface)] px-3 py-2">
-      <p className="text-xs uppercase tracking-[0.16em] text-[var(--landing-text-muted)]">
-        {label}
-      </p>
-      <p className="mt-1 font-semibold">{value}</p>
-    </div>
-  );
-}
-
 function WorkoutPlanForm({
   copy,
   creatingPlan,
-  guided = false,
   mutationPending,
   onCreatePlan,
   onPlanDescriptionChange,
@@ -2158,7 +2022,6 @@ function WorkoutPlanForm({
 }: {
   copy: FitnessCopy;
   creatingPlan: boolean;
-  guided?: boolean;
   mutationPending: boolean;
   onCreatePlan: (event: FormEvent<HTMLFormElement>) => void;
   onPlanDescriptionChange: (value: string) => void;
@@ -2168,19 +2031,13 @@ function WorkoutPlanForm({
 }) {
   return (
     <form className="space-y-4" onSubmit={onCreatePlan}>
-      <div
-        className={
-          guided
-            ? "space-y-4 rounded-[1.1rem] border border-[var(--landing-border)] bg-[var(--landing-surface)] p-3"
-            : "space-y-4"
-        }
-      >
-        {guided ? <StepLabel index={1} title={copy.builder.planName} /> : null}
+      <div className="space-y-4">
         <label className="block space-y-2 text-sm font-medium">
           <span>{copy.builder.planName}</span>
           <Input
             disabled={creatingPlan}
             onChange={(event) => onPlanNameChange(event.target.value)}
+            placeholder={copy.defaults.planName}
             required
             value={planName}
           />
@@ -2203,13 +2060,5 @@ function WorkoutPlanForm({
         {copy.builder.savePlan}
       </Button>
     </form>
-  );
-}
-
-function StepLabel({ index, title }: { index: number; title: string }) {
-  return (
-    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--landing-text-faint)]">
-      {index.toString().padStart(2, "0")} / {title}
-    </p>
   );
 }
