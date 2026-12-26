@@ -36,14 +36,14 @@ export function FocusOrbit({
       <svg aria-hidden="true" viewBox="0 0 400 400">
         <defs>
           <linearGradient id={`${id}a`}>
-            <stop stopColor="#b08be8" />
-            <stop offset=".5" stopColor="#4a6be0" />
-            <stop offset="1" stopColor="#4fbdb8" />
+            <stop stopColor="var(--orbit-1)" />
+            <stop offset=".5" stopColor="var(--orbit-2)" />
+            <stop offset="1" stopColor="var(--orbit-3)" />
           </linearGradient>
           <linearGradient id={`${id}b`} x1="1" x2="0" y1="0" y2="1">
-            <stop stopColor="#4fbdb8" />
-            <stop offset=".55" stopColor="#4a6be0" />
-            <stop offset="1" stopColor="#b08be8" />
+            <stop stopColor="var(--orbit-3)" />
+            <stop offset=".55" stopColor="var(--orbit-2)" />
+            <stop offset="1" stopColor="var(--orbit-1)" />
           </linearGradient>
         </defs>
         {loops.map((loop, index) =>

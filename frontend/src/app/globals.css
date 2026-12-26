@@ -60,6 +60,11 @@
   --font-mono: "Cascadia Mono", "SFMono-Regular", ui-monospace, monospace;
 }
 
+/* Exercise animations have an off-white backdrop; lift it to the white of their frame. */
+img[src*="/exercises/"] {
+  filter: brightness(1.03) contrast(1.05);
+}
+
 * {
   border-color: var(--border);
 }
@@ -71,6 +76,17 @@ body {
 
 html {
   scrollbar-gutter: stable;
+}
+
+/* The page behind the signed-in app follows its theme, also when it bounces on a phone. */
+html:has(.dashboard-experience[data-theme="light"]),
+html:has(.dashboard-experience[data-theme="light"]) body {
+  background: #eff1f6;
+}
+
+html:has(.dashboard-experience[data-theme="dark"]),
+html:has(.dashboard-experience[data-theme="dark"]) body {
+  background: #0f1015;
 }
 
 body {
@@ -146,8 +162,8 @@ select {
     linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent 32%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.42),
-    0 18px 40px rgba(108, 82, 54, 0.08),
-    0 8px 18px rgba(30, 41, 59, 0.04);
+    0 18px 40px rgba(20, 22, 29, 0.06),
+    0 8px 18px rgba(20, 22, 29, 0.04);
 }
 
 .operational-shell {

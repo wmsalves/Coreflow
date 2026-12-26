@@ -15,7 +15,6 @@ import { HeaderAccountActions } from "@/features/landing/components/header-accou
 import { LanguageSwitcher } from "@/features/landing/components/controls/language-switcher";
 import { ThemeToggle } from "@/features/landing/components/controls/theme-toggle";
 import { landingCopy } from "@/features/landing/content/landing-copy";
-import { useLandingHeaderScroll } from "@/features/landing/hooks/use-landing-header-scroll";
 import { useLandingPreferences } from "@/features/landing/hooks/use-landing-preferences";
 import { cn } from "@/lib/utils";
 
@@ -39,7 +38,6 @@ type DashboardHeaderProps = {
 export function DashboardHeader({ userEmail }: DashboardHeaderProps) {
   const pathname = usePathname();
   const { locale, setLocale, setTheme, theme } = useLandingPreferences();
-  const scrolled = useLandingHeaderScroll(8);
   const landingControls = landingCopy[locale].controls;
   const landingHeader = landingCopy[locale].header;
   const copy = dashboardCopy[locale].header;
@@ -59,86 +57,79 @@ export function DashboardHeader({ userEmail }: DashboardHeaderProps) {
   };
 
   return (
-    <div className="fixed inset-x-0 top-[calc(0.75rem+env(safe-area-inset-top))] z-40 px-3 sm:top-4 sm:px-4">
-      <header
-        className={cn(
-          "relative mx-auto max-w-7xl overflow-visible rounded-[1.55rem] border px-4 py-3 backdrop-blur-2xl transition duration-300 sm:px-5 lg:px-6",
-          scrolled
-            ? "border-[var(--landing-border-strong)] bg-[var(--landing-header)] shadow-[var(--landing-header-shadow-scrolled)]"
-            : "border-[var(--landing-border)] bg-[var(--landing-header)] shadow-[var(--landing-header-shadow)]",
-        )}
-      >
-        <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[1.55rem] bg-[var(--landing-header-gloss)] opacity-90" />
-
-        <div className="relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 lg:hidden">
-          <CoreflowLogo
-            className="gap-0 sm:gap-2.5"
-            frameClassName="border-[var(--landing-border)] bg-[var(--landing-logo-frame)]"
-            href="/dashboard"
-            nameClassName="sr-only text-[var(--landing-text)] sm:not-sr-only"
-            showTagline={false}
-          />
-          <span className="min-w-0 justify-self-start truncate px-1 text-sm font-semibold tracking-[-0.02em] text-[var(--landing-text)]">
-            {copy.nav[currentNavItem.key]}
-          </span>
-
-          <div className="flex min-w-0 shrink-0 items-center justify-end gap-1">
-            <HeaderAccountActions
-              copy={accountCopy}
-              menuContent={
-                <DashboardMobileMenuControls
-                  landingControls={landingControls}
-                  locale={locale}
-                  setLocale={setLocale}
-                  setTheme={setTheme}
-                  theme={theme}
-                />
-              }
-              userEmail={userEmail}
-            />
-          </div>
-        </div>
-
-        <div className="relative hidden lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center lg:gap-4">
-          <div className="min-w-0 justify-self-start">
+    <>
+      <header className="fixed inset-x-0 top-0 z-40 bg-[var(--landing-bg)] px-4 pt-[env(safe-area-inset-top)] sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl py-3 lg:py-5">
+          <div className="relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 lg:hidden">
             <CoreflowLogo
-              className="gap-2.5"
+              className="gap-0 sm:gap-2.5"
               frameClassName="border-[var(--landing-border)] bg-[var(--landing-logo-frame)]"
               href="/dashboard"
-              nameClassName="text-[var(--landing-text)]"
+              nameClassName="sr-only text-[var(--landing-text)] sm:not-sr-only"
               showTagline={false}
             />
+            <span className="min-w-0 justify-self-start truncate px-1 text-sm font-semibold tracking-[-0.02em] text-[var(--landing-text)]">
+              {copy.nav[currentNavItem.key]}
+            </span>
+
+            <div className="flex min-w-0 shrink-0 items-center justify-end gap-1">
+              <HeaderAccountActions
+                copy={accountCopy}
+                menuContent={
+                  <DashboardMobileMenuControls
+                    landingControls={landingControls}
+                    locale={locale}
+                    setLocale={setLocale}
+                    setTheme={setTheme}
+                    theme={theme}
+                  />
+                }
+                userEmail={userEmail}
+              />
+            </div>
           </div>
 
-          <nav aria-label={copy.navLabel} className="justify-self-center">
-            <div className="inline-flex items-center gap-0.5">
-              {navItems.map((item) => (
-                <DashboardNavLink
-                  active={isNavItemActive(pathname, item.href)}
-                  href={item.href}
-                  key={item.href}
-                  label={copy.nav[item.key]}
-                />
-              ))}
+          <div className="relative hidden lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center lg:gap-4">
+            <div className="min-w-0 justify-self-start">
+              <CoreflowLogo
+                className="gap-2.5"
+                frameClassName="border-[var(--landing-border)] bg-[var(--landing-logo-frame)]"
+                href="/dashboard"
+                nameClassName="text-[var(--landing-text)]"
+                showTagline={false}
+              />
             </div>
-          </nav>
 
-          <div className="flex min-w-0 items-center justify-self-end gap-1">
-            <LanguageSwitcher
-              labels={landingControls.languages}
-              locale={locale}
-              localeLabel={landingControls.localeLabel}
-              onLocaleChange={setLocale}
-            />
-            <ThemeToggle labels={landingControls.theme} onThemeChange={setTheme} theme={theme} />
-            <HeaderAccountActions copy={accountCopy} userEmail={userEmail} />
+            <nav aria-label={copy.navLabel} className="justify-self-center">
+              <div className="inline-flex items-center gap-0.5">
+                {navItems.map((item) => (
+                  <DashboardNavLink
+                    active={isNavItemActive(pathname, item.href)}
+                    href={item.href}
+                    key={item.href}
+                    label={copy.nav[item.key]}
+                  />
+                ))}
+              </div>
+            </nav>
+
+            <div className="flex min-w-0 items-center justify-self-end gap-1">
+              <LanguageSwitcher
+                labels={landingControls.languages}
+                locale={locale}
+                localeLabel={landingControls.localeLabel}
+                onLocaleChange={setLocale}
+              />
+              <ThemeToggle labels={landingControls.theme} onThemeChange={setTheme} theme={theme} />
+              <HeaderAccountActions copy={accountCopy} userEmail={userEmail} />
+            </div>
           </div>
         </div>
       </header>
 
       <nav
         aria-label={copy.navLabel}
-        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 rounded-[1.45rem] border border-[var(--landing-border-strong)] bg-[var(--landing-header)] p-1.5 shadow-[var(--landing-header-shadow-scrolled)] backdrop-blur-2xl lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 bg-[var(--landing-bg-elevated)] px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 lg:hidden"
       >
         <div className="grid grid-cols-4 gap-1">
           {navItems.map((item) => (
@@ -153,7 +144,7 @@ export function DashboardHeader({ userEmail }: DashboardHeaderProps) {
           ))}
         </div>
       </nav>
-    </div>
+    </>
   );
 }
 
@@ -175,27 +166,16 @@ function DashboardNavLink({
       aria-current={active ? "page" : undefined}
       className={cn(
         mobile
-          ? "inline-flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-[1rem] px-2 py-1 text-[11px] font-medium transition active:scale-[0.98]"
-          : "inline-flex h-8 items-center justify-center rounded-full px-3 text-[12.5px] transition",
+          ? "inline-flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-2 text-xs transition active:scale-[0.98]"
+          : "inline-flex h-10 items-center justify-center rounded-full px-4 text-sm transition",
         active
-          ? mobile
-            ? "bg-[var(--landing-accent-soft)] text-[var(--landing-text)] shadow-[var(--landing-chip-inset-shadow)]"
-            : "bg-[var(--landing-surface)] text-[var(--landing-text)] shadow-[var(--landing-chip-inset-shadow)]"
-          : "text-[var(--landing-text-faint)] hover:bg-[var(--landing-surface)] hover:text-[var(--landing-text)]",
+          ? cn("text-[var(--landing-text)]", !mobile && "bg-[var(--landing-surface-strong)]")
+          : "text-[var(--landing-text-muted)] hover:text-[var(--landing-text)]",
       )}
       href={href}
     >
       {mobile && Icon ? (
-        <span
-          className={cn(
-            "flex size-7 items-center justify-center rounded-full border transition",
-            active
-              ? "border-[var(--landing-accent-strong)] bg-[var(--landing-surface-strong)] text-[var(--landing-accent)]"
-              : "border-transparent text-[var(--landing-text-faint)]",
-          )}
-        >
-          <Icon className="size-4" />
-        </span>
+        <Icon className={cn("size-5", active && "text-[var(--landing-accent)]")} />
       ) : null}
       <span className="truncate">{label}</span>
     </Link>
