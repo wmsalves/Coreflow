@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { LayoutDashboard, LogOut } from "lucide-react";
 import Link from "next/link";
 import { signOutAction } from "@/features/auth/actions";
@@ -74,8 +74,34 @@ function UserMenu({
   const displayUser = userEmail || copy.fallbackUser;
   const initial = displayUser.trim().charAt(0).toUpperCase() || "C";
 
+  const menuRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    function close(event: Event) {
+      const menu = menuRef.current;
+      if (!menu?.open) {
+        return;
+      }
+
+      const escaped = event instanceof KeyboardEvent && event.key === "Escape";
+      const outside = event.type === "pointerdown" && !menu.contains(event.target as Node);
+
+      if (escaped || outside) {
+        menu.open = false;
+      }
+    }
+
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, []);
+
   return (
-    <details className="group relative z-50">
+    <details className="group relative z-50" ref={menuRef}>
       <summary
         aria-label={copy.accountLabel}
         className={cn(
@@ -91,7 +117,7 @@ function UserMenu({
         </span>
       </summary>
 
-      <div className="absolute right-0 top-[calc(100%+0.55rem)] z-50 w-[min(14.75rem,calc(100vw-1.5rem))] overflow-hidden rounded-[1.15rem] border border-[var(--landing-border-strong)] bg-[var(--landing-surface-alt)] p-1.5 shadow-[var(--landing-shadow)]">
+      <div className="absolute right-0 top-[calc(100%+0.55rem)] z-50 w-[min(14.75rem,calc(100vw-1.5rem))] overflow-y-auto overscroll-contain max-h-[calc(100dvh-10rem)] rounded-[1.15rem] border border-[var(--landing-border-strong)] bg-[var(--landing-surface-alt)] p-1.5 shadow-[var(--landing-shadow)]">
         <div className="pointer-events-none absolute inset-0 bg-[var(--landing-header-gloss)] opacity-75" />
         <div className="pointer-events-none absolute right-4 top-[-5px] size-2.5 rotate-45 border-l border-t border-[var(--landing-border-strong)] bg-[var(--landing-surface-alt)]" />
 

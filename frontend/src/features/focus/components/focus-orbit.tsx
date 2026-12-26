@@ -1,17 +1,23 @@
 import { useId, type ReactNode } from "react";
 
-/** The Coreflow mark as a timer: one loop for each Pomodoro cycle. */
+/** The Coreflow mark as progress: one loop for each cycle or goal day. */
 export function FocusOrbit({
   children,
+  className = "focus-orbit",
+  contentClassName = "relative px-6 text-center",
   cycles,
   done,
-  progress,
+  progress = 0,
+  strokeWidth = 7,
 }: {
   children: ReactNode;
+  className?: string;
+  contentClassName?: string;
   cycles: number;
   done: number;
   /** 0 to 100 of the running focus period; 0 when none is running. */
-  progress: number;
+  progress?: number;
+  strokeWidth?: number;
 }) {
   const id = useId();
   const loops = Array.from({ length: cycles }, (_, index) => {
@@ -32,7 +38,7 @@ export function FocusOrbit({
   });
 
   return (
-    <div className="focus-orbit">
+    <div className={className}>
       <svg aria-hidden="true" viewBox="0 0 400 400">
         <defs>
           <linearGradient id={`${id}a`}>
@@ -48,12 +54,12 @@ export function FocusOrbit({
         </defs>
         {loops.map((loop, index) =>
           index < done ? null : (
-            <ellipse key={index} {...loop} stroke="var(--orbit-track)" strokeWidth={7} />
+            <ellipse key={index} {...loop} stroke="var(--orbit-track)" strokeWidth={strokeWidth} />
           ),
         )}
         {loops.map((loop, index) =>
           index < done ? (
-            <ellipse key={index} {...loop} stroke={`url(#${id}${index % 2 ? "b" : "a"})`} strokeWidth={7} />
+            <ellipse key={index} {...loop} stroke={`url(#${id}${index % 2 ? "b" : "a"})`} strokeWidth={strokeWidth} />
           ) : index === done && progress > 0 ? (
             <ellipse
               key={index}
@@ -61,12 +67,12 @@ export function FocusOrbit({
               pathLength={100}
               stroke="var(--landing-accent)"
               strokeDasharray={`${progress} 100`}
-              strokeWidth={9.5}
+              strokeWidth={strokeWidth + 2.5}
             />
           ) : null,
         )}
       </svg>
-      <div className="relative px-6 text-center">{children}</div>
+      <div className={contentClassName}>{children}</div>
     </div>
   );
 }

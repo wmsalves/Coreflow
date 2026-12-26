@@ -1,98 +1,143 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useEffect, useRef, useState } from "react";
+import { Check, Plus } from "lucide-react";
 import { dashboardCopy } from "@/features/dashboard/content/dashboard-copy";
-import { CreateHabitForm } from "@/features/habits/components/create-habit-form";
-import { HabitList } from "@/features/habits/components/habit-list";
+import { FocusOrbit } from "@/features/focus/components/focus-orbit";
+import { HabitDetail } from "@/features/habits/components/habit-detail";
+import { HabitToggle } from "@/features/habits/components/habit-toggle";
+import { NewHabit } from "@/features/habits/components/new-habit";
+import type { HabitsOverview } from "@/features/habits/queries";
 import { useLandingPreferences } from "@/features/landing/hooks/use-landing-preferences";
 
-type HabitsOverview = {
-  habits: Array<{
-    completedToday: boolean;
-    completionsThisWeek: number;
-    currentStreak: number;
-    description: string | null;
-    frequencyPerWeek: number;
-    id: string;
-    name: string;
-  }>;
-  summary: {
-    activeCount: number;
-    bestStreak: number;
-    completedTodayCount: number;
-  };
-};
-
-type HabitsWorkspaceProps = {
-  overview: HabitsOverview;
-};
-
-export function HabitsWorkspace({ overview }: HabitsWorkspaceProps) {
+export function HabitsWorkspace({ overview }: { overview: HabitsOverview }) {
   const { locale } = useLandingPreferences();
   const copy = dashboardCopy[locale].habits;
-  const hasHabits = overview.summary.activeCount > 0;
-  const allHabitsComplete =
-    hasHabits && overview.summary.completedTodayCount >= overview.summary.activeCount;
-  const momentumState = allHabitsComplete
-    ? "resolved"
-    : overview.summary.completedTodayCount > 0
-      ? "building"
-      : hasHabits
-        ? "waiting"
-        : "waiting";
+  const [creating, setCreating] = useState(false);
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const { habits, summary } = overview;
+  const detail = habits.find((habit) => habit.id === detailId);
+
+  const newHabitRef = useRef<HTMLButtonElement>(null);
+  const detailRemoved = detailId !== null && !detail;
+
+  // A deleted habit takes the focused element with it.
+  useEffect(() => {
+    if (detailRemoved) {
+      newHabitRef.current?.focus();
+    }
+  }, [detailRemoved]);
+
+  // A link to #create-habit opens the new habit window directly.
+  useEffect(() => {
+    if (window.location.hash !== "#create-habit") {
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => setCreating(true), 0);
+    return () => window.clearTimeout(timeoutId);
+  }, []);
+
+  function closeNewHabit() {
+    setCreating(false);
+
+    if (window.location.hash === "#create-habit") {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }
 
   return (
-    <div className="momentum-scope" data-momentum-state={momentumState}>
-      <section className="space-y-3">
-        <Badge>{copy.badge}</Badge>
-        <div className="space-y-2">
-          <h1 className="max-w-3xl text-[2rem] font-semibold leading-tight tracking-[-0.045em] text-[var(--landing-text)] sm:text-[2.35rem]">
-            {copy.title}
-          </h1>
-          <p className="max-w-2xl text-sm leading-6 text-[var(--landing-text-muted)] sm:text-base sm:leading-7">
-            {copy.description}
-          </p>
-        </div>
+    <div className="grid gap-6 lg:min-h-[calc(100dvh-13rem)] lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-center lg:gap-10">
+      <section className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 lg:block">
+        <h1 className="text-[1.6rem] font-medium tracking-[-0.02em]">{copy.title}</h1>
+
+        {summary.activeCount > 0 ? (
+          <>
+            <p className="text-sm text-[var(--landing-text-muted)] lg:mt-7 lg:text-base">
+              <span className="lg:block lg:text-[3.4rem] lg:font-normal lg:leading-[1.1] lg:tracking-[-0.03em] lg:text-[var(--landing-text)]">
+                {copy.doneOfTotal(summary.completedTodayCount, summary.activeCount)}
+              </span>{" "}
+              {copy.doneToday}
+            </p>
+            <p className="hidden text-[var(--landing-text-muted)] lg:mt-6 lg:block">
+              <span className="block text-2xl text-[var(--landing-text)]">{copy.days(summary.bestStreak)}</span>
+              {copy.bestStreak}
+            </p>
+          </>
+        ) : (
+          <p className="w-full text-sm leading-6 text-[var(--landing-text-muted)] lg:mt-4">{copy.emptyHint}</p>
+        )}
       </section>
 
-      <section className="mt-5 grid gap-5 sm:mt-6 sm:gap-6 xl:grid-cols-[360px_minmax(0,1fr)]">
-        <CreateHabitForm copy={copy.form} initialHabitCount={overview.habits.length} />
+      <ul className="grid grid-cols-2 items-start justify-items-center gap-x-3 gap-y-6 sm:grid-cols-3">
+        {habits.map((habit) => (
+          <li className="w-full min-w-0 text-center" key={habit.id}>
+            <HabitToggle
+              className="grid aspect-square w-[38%] place-items-center rounded-full bg-[var(--landing-surface-strong)] text-[var(--landing-text-muted)] transition aria-pressed:bg-[var(--area-done)] aria-pressed:text-[var(--area-done-text)]"
+              formClassName="flex flex-col items-center"
+              habit={habit}
+              label={copy.markToday(habit.name)}
+              layout={(toggle) => (
+                <>
+                  <div className="w-full max-w-[9rem] lg:max-w-[13rem]">
+                    <FocusOrbit
+                      className="habit-orbit"
+                      contentClassName="absolute inset-0 grid place-items-center"
+                      cycles={habit.frequencyPerWeek}
+                      done={Math.min(habit.completionsThisWeek, habit.frequencyPerWeek)}
+                      strokeWidth={9}
+                    >
+                      {toggle}
+                    </FocusOrbit>
+                  </div>
+                  <button
+                    className="mt-1 min-h-11 max-w-full break-words rounded-xl px-2 text-[15px] font-medium leading-snug hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:text-[17px]"
+                    onClick={() => setDetailId(habit.id)}
+                    type="button"
+                  >
+                    {habit.name}
+                  </button>
+                  <p className="text-[13px] text-[var(--landing-text-muted)] lg:text-sm">
+                    {copy.week(habit.completionsThisWeek, habit.frequencyPerWeek)}
+                  </p>
+                  <p className="text-[13px] text-[var(--landing-text-muted)] lg:text-sm">
+                    {copy.streak(habit.currentStreak)}
+                  </p>
+                </>
+              )}
+            >
+              <Check aria-hidden="true" className="size-[44%]" strokeWidth={2.4} />
+            </HabitToggle>
+          </li>
+        ))}
 
-        <div
-          className="operational-region space-y-5 rounded-[1.9rem] p-3 sm:space-y-6 sm:p-4"
-          data-state={overview.summary.completedTodayCount > 0 ? "resolved" : overview.summary.activeCount > 0 ? "active" : undefined}
-        >
-          <div className="grid grid-cols-3 gap-2 sm:gap-4">
-            <Card className={overview.summary.activeCount > 0 ? "operational-panel" : "operational-surface-quiet"}>
-              <CardHeader className="pb-2 sm:pb-3">
-                <CardTitle className="text-sm leading-5 sm:text-lg">{copy.summary.active}</CardTitle>
-              </CardHeader>
-              <CardContent className="operational-number pt-0 text-2xl font-semibold tracking-[-0.05em] sm:text-3xl">
-                {overview.summary.activeCount}
-              </CardContent>
-            </Card>
-            <Card className={overview.summary.completedTodayCount > 0 ? "operational-panel operational-surface-quiet" : "operational-panel"}>
-              <CardHeader className="pb-2 sm:pb-3">
-                <CardTitle className="text-sm leading-5 sm:text-lg">{copy.summary.doneToday}</CardTitle>
-              </CardHeader>
-              <CardContent className="operational-number pt-0 text-2xl font-semibold tracking-[-0.05em] sm:text-3xl">
-                {overview.summary.completedTodayCount}
-              </CardContent>
-            </Card>
-            <Card className={overview.summary.bestStreak > 0 ? "operational-panel momentum-continuity" : "operational-surface-quiet momentum-continuity"}>
-              <CardHeader className="pb-2 sm:pb-3">
-                <CardTitle className="text-sm leading-5 sm:text-lg">{copy.summary.bestStreak}</CardTitle>
-              </CardHeader>
-              <CardContent className="operational-number pt-0 text-2xl font-semibold tracking-[-0.05em] sm:text-3xl">
-                {overview.summary.bestStreak}
-              </CardContent>
-            </Card>
-          </div>
+        <li className="w-full max-w-[9rem] lg:max-w-[13rem]" id="create-habit">
+          <button
+            className="group flex w-full flex-col items-center rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+            onClick={() => setCreating(true)}
+            ref={newHabitRef}
+            type="button"
+          >
+            <FocusOrbit
+              className="habit-orbit"
+              contentClassName="absolute inset-0 grid place-items-center"
+              cycles={1}
+              done={0}
+              strokeWidth={9}
+            >
+              <Plus aria-hidden="true" className="size-7 transition group-hover:scale-110" />
+            </FocusOrbit>
+            <span className="mt-1 inline-flex min-h-11 items-center text-[15px] font-medium lg:text-[17px]">
+              {copy.newHabit}
+            </span>
+          </button>
+        </li>
+      </ul>
 
-          <HabitList copy={copy.list} habits={overview.habits} />
-        </div>
-      </section>
+      {creating ? (
+        <NewHabit copy={copy} initialHabitCount={habits.length} onClose={closeNewHabit} />
+      ) : null}
+      {detail ? <HabitDetail copy={copy} habit={detail} key={detail.id} onClose={() => setDetailId(null)} /> : null}
     </div>
   );
 }

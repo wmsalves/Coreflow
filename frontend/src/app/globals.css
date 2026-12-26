@@ -571,6 +571,14 @@ body:has(.dashboard-experience) {
   aspect-ratio: 1;
 }
 
+.habit-orbit {
+  --orbit-track: color-mix(in srgb, var(--landing-text) 11%, transparent);
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.habit-orbit > svg,
 .focus-orbit > svg {
   position: absolute;
   inset: 0;
