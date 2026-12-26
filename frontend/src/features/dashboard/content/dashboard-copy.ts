@@ -289,7 +289,7 @@ export const dashboardCopy = {
       },
       plan: {
         count: (value: number) => `${value} ${value === 1 ? "exercise" : "exercises"}`,
-        setsOfReps: (sets: number, reps: number) => `${sets} sets of ${reps}`,
+        setsOfReps: (sets: number, reps: number) => `${sets} ${sets === 1 ? "set" : "sets"} of ${reps}`,
         newPlan: "New plan",
         remove: (name: string) => `Remove ${name}`,
       },
@@ -599,7 +599,7 @@ export const dashboardCopy = {
         "Pesquise o catálogo, monte um plano, execute e mantenha o trabalho concluído rastreável.",
       initialLoadError:
         "Os dados de treino ainda não puderam ser carregados. Verifique sua conexão e tente pesquisar novamente.",
-      fallbackError: "Algo deu errado.",
+      fallbackError: "Algo deu errado. Tente de novo.",
       planCreated: "Plano de treino criado. Ele já está pronto para execução real.",
       exerciseAdded: "Exercício adicionado. O plano está ganhando forma.",
       exerciseRemoving: "Removendo exercício...",
@@ -670,7 +670,7 @@ export const dashboardCopy = {
       },
       plan: {
         count: (value: number) => `${value} ${value === 1 ? "exercício" : "exercícios"}`,
-        setsOfReps: (sets: number, reps: number) => `${sets} séries de ${reps}`,
+        setsOfReps: (sets: number, reps: number) => `${sets} ${sets === 1 ? "série" : "séries"} de ${reps}`,
         newPlan: "Novo plano",
         remove: (name: string) => `Remover ${name}`,
       },

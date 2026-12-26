@@ -93,7 +93,8 @@ function getMetaValue(value: string | null | undefined, fallback: string) {
 }
 
 function getErrorMessage(error: unknown, fallback: string) {
-  if (error instanceof Error) {
+  // Production hides server error details behind a technical English message.
+  if (error instanceof Error && !/Minified React|Server Components render/.test(error.message)) {
     return error.message;
   }
 
@@ -219,6 +220,12 @@ export function FitnessWorkspace({
   const [createPlanSheetOpen, setCreatePlanSheetOpen] = useState(false);
   const [detailSheetOpen, setDetailSheetOpen] = useState(false);
   const isWide = useIsWide();
+  const [loadingExerciseId, setLoadingExerciseId] = useState<string | null>(null);
+
+  // The sheet only exists on narrow screens; do not let it reappear after a resize.
+  if (isWide && detailSheetOpen) {
+    setDetailSheetOpen(false);
+  }
   const [notice, setNotice] = useState<Notice | null>(
     initialLoadFailed ? { kind: "error", text: copy.initialLoadError } : null,
   );
@@ -356,6 +363,7 @@ export function FitnessWorkspace({
 
   async function handleSelectExercise(exercise: ExerciseSummary) {
     setDetailState("loading");
+    setLoadingExerciseId(exercise.id);
     setNotice(null);
 
     try {
@@ -375,6 +383,8 @@ export function FitnessWorkspace({
         kind: "error",
         text: getErrorMessage(error, copy.fallbackError),
       });
+    } finally {
+      setLoadingExerciseId(null);
     }
   }
 
@@ -398,6 +408,8 @@ export function FitnessWorkspace({
       ]);
       setActivePlan(plan);
       setCreatePlanSheetOpen(false);
+      setPlanName("");
+      setPlanDescription("");
       setNotice({ kind: "success", text: copy.planCreated });
     } catch (error) {
       captureClientError(error, {
@@ -552,6 +564,9 @@ export function FitnessWorkspace({
       const isFirstWorkoutStart = logs.length === 0;
       const session = await startWorkoutSessionAction(activePlan.id);
       setActiveSession(session);
+      if (!isWide) {
+        window.scrollTo({ top: 0 });
+      }
       setActivePlan((currentPlan) =>
         currentPlan?.id === session.workoutPlanId
           ? currentPlan
@@ -969,6 +984,7 @@ export function FitnessWorkspace({
                       active={selectedExercise?.id === exercise.id}
                       commonCopy={commonCopy}
                       exercise={exercise}
+                      loading={loadingExerciseId === exercise.id}
                       onSelect={handleSelectExercise}
                     />
                   </li>
@@ -1057,6 +1073,12 @@ export function FitnessWorkspace({
         ) : selectedExercise ? (
           <Modal
             footer={
+              <div className="w-full space-y-3">
+              {notice ? (
+                <StatusNotice aria-live="polite" variant={notice.kind}>
+                  {notice.text}
+                </StatusNotice>
+              ) : null}
               <AddExerciseButton
                 copy={copy}
                 disabled={!activePlan || !selectedExercise.internalId || isMutating}
@@ -1064,17 +1086,18 @@ export function FitnessWorkspace({
                 onClick={handleAddExercise}
                 saving={pendingMutation?.type === "add-exercise"}
               />
+              </div>
             }
             onOpenChange={setDetailSheetOpen}
             open={detailSheetOpen}
             title={selectedExercise.name}
           >
-            <div className="max-h-[calc(100dvh-19rem)] space-y-5 overflow-y-auto">
-              {notice ? (
-                <StatusNotice aria-live="polite" variant={notice.kind}>
-                  {notice.text}
-                </StatusNotice>
-              ) : null}
+            <div
+              className={cn(
+                "space-y-5 overflow-y-auto",
+                notice ? "max-h-[calc(100dvh-25rem)]" : "max-h-[calc(100dvh-19rem)]",
+              )}
+            >
               <ExerciseDetailBody
                 commonCopy={commonCopy}
                 config={exerciseConfig}
@@ -1093,6 +1116,7 @@ export function FitnessWorkspace({
           )}
         >
           <WorkoutBuilder
+            createPlanError={notice?.kind === "error" ? notice.text : null}
           activePlan={activePlan}
           activeSession={activeSession}
           activeSessionExercises={activeSessionExercises}
@@ -1119,7 +1143,10 @@ export function FitnessWorkspace({
           startingWorkout={pendingMutation?.type === "start-workout"}
           workoutSessionPlanId={activeSession?.workoutPlanId ?? null}
           onCreatePlan={handleCreatePlan}
-          onCreatePlanSheetOpenChange={setCreatePlanSheetOpen}
+          onCreatePlanSheetOpenChange={(open) => {
+              setNotice(null);
+              setCreatePlanSheetOpen(open);
+            }}
           onCancelWorkout={handleCancelWorkout}
           onFinishWorkout={handleFinishWorkout}
           onPlanDescriptionChange={setPlanDescription}
@@ -1141,11 +1168,13 @@ function ExerciseResultRow({
   active,
   commonCopy,
   exercise,
+  loading,
   onSelect,
 }: {
   active: boolean;
   commonCopy: CommonCopy;
   exercise: ExerciseSummary;
+  loading: boolean;
   onSelect: (exercise: ExerciseSummary) => void;
 }) {
   return (
@@ -1166,6 +1195,7 @@ function ExerciseResultRow({
           {getMetaValue(exercise.equipment, commonCopy.notSpecified).toLowerCase()}
         </span>
       </span>
+      {loading ? <Loader2 className="size-4 shrink-0 animate-spin" /> : null}
     </button>
   );
 }
@@ -1336,6 +1366,7 @@ function WorkoutBuilder({
   cancellingWorkout,
   commonCopy,
   copy,
+  createPlanError,
   createPlanSheetOpen,
   creatingPlan,
   finishingWorkout,
@@ -1370,6 +1401,7 @@ function WorkoutBuilder({
   cancellingWorkout: boolean;
   commonCopy: CommonCopy;
   copy: FitnessCopy;
+  createPlanError: string | null;
   createPlanSheetOpen: boolean;
   creatingPlan: boolean;
   finishingWorkout: boolean;
@@ -1408,6 +1440,11 @@ function WorkoutBuilder({
         open={createPlanSheetOpen}
         title={copy.plan.newPlan}
       >
+        {createPlanError ? (
+          <StatusNotice aria-live="polite" className="mb-4" variant="error">
+            {createPlanError}
+          </StatusNotice>
+        ) : null}
         <WorkoutPlanForm
           copy={copy}
           creatingPlan={creatingPlan}
@@ -1728,7 +1765,7 @@ function WorkoutBuilder({
           {
             logs.slice(0, 5).map((log) => (
               <Link
-                className="block rounded-[20px] border border-[var(--landing-border)] bg-[var(--landing-surface)] p-4 text-sm transition hover:border-[var(--landing-border-strong)] hover:bg-[var(--landing-bg-elevated)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--landing-border-strong)]"
+                className="block min-w-0 break-words rounded-[20px] border border-[var(--landing-border)] bg-[var(--landing-surface)] p-4 text-sm transition hover:border-[var(--landing-border-strong)] hover:bg-[var(--landing-bg-elevated)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--landing-border-strong)]"
                 href={`/dashboard/fitness/history/${log.id}`}
                 key={log.id}
               >
