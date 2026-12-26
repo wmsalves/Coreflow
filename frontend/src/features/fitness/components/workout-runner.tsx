@@ -498,6 +498,27 @@ export function WorkoutRunner({
             </ol>
           </Disclosure>
         ) : null}
+        <p className="text-xs text-[var(--landing-text-muted)]">
+          {copy.catalog.credit}{" "}
+          <a
+            className="underline"
+            href="https://github.com/laurentwu/open-exercises-dataset"
+            rel="noreferrer"
+            target="_blank"
+          >
+            Open Exercises Dataset
+          </a>{" "}
+          (
+          <a
+            className="underline"
+            href="https://creativecommons.org/licenses/by/4.0/"
+            rel="noreferrer"
+            target="_blank"
+          >
+            CC BY 4.0
+          </a>
+          )
+        </p>
       </div>
     </section>
   );
