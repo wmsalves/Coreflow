@@ -14,6 +14,7 @@ export default async function FocusPage() {
       // Remount when the browser reports another zone, so totals are not stale.
       key={timeZone}
       today={toDateKey(new Date(), timeZone)}
+      userId={user.id}
       initialActiveSession={focusData.activeSession}
       initialHistory={focusData.history}
       initialSessions={focusData.sessions}

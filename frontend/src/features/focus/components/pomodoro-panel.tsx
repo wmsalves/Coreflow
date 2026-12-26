@@ -35,7 +35,9 @@ type PomodoroPanelProps = {
   ) => Promise<void> | void;
   onStartSession: (id: string) => Promise<StudySession | null> | StudySession | null;
   selectedSession: StudySession | null;
+  sessions: StudySession[];
   standaloneFocusSeconds: number;
+  userId: string;
 };
 
 export function PomodoroPanel({
@@ -45,9 +47,11 @@ export function PomodoroPanel({
   onLogFocusRun,
   onStartSession,
   selectedSession,
+  sessions,
   standaloneFocusSeconds,
+  userId,
 }: PomodoroPanelProps) {
-  const timer = usePomodoro();
+  const timer = usePomodoro(`coreflow-pomodoro:${userId}`);
   const [isSavingFocusRun, setIsSavingFocusRun] = useState(false);
   const [isStartingSession, setIsStartingSession] = useState(false);
   const selectedSessionCanRun = Boolean(
@@ -61,6 +65,21 @@ export function PomodoroPanel({
   const controlsBusy = isSavingFocusRun || isStartingSession;
   const currentCyclesCompleted = timer.completedFocusCycles;
   const timerHasProgress = timer.focusSecondsLogged > 0 || currentCyclesCompleted > 0;
+  // A run keeps the session it started with, even if another one is selected.
+  const runBelongsElsewhere =
+    timerHasProgress && timer.sessionId !== (selectedSession?.id ?? null);
+  const runSession = sessions.find((session) => session.id === timer.sessionId);
+  function activeSessionId(sessionId: string | null) {
+    const session = sessions.find((item) => item.id === sessionId);
+    return session &&
+      session.status !== "completed" &&
+      session.status !== "canceled" &&
+      session.status !== "archived"
+      ? session.id
+      : null;
+  }
+
+  const runSessionId = activeSessionId(timer.sessionId);
   const primaryLabel = timer.isRunning
     ? copy.actions.pause
     : timer.remainingSeconds < timer.settings.focusMinutes * 60
@@ -68,12 +87,12 @@ export function PomodoroPanel({
       : copy.actions.start;
 
   async function handlePrimaryAction() {
-    if (!canRun) {
+    if (timer.isRunning) {
+      timer.pause();
       return;
     }
 
-    if (timer.isRunning) {
-      timer.pause();
+    if (!canRun || runBelongsElsewhere) {
       return;
     }
 
@@ -88,7 +107,29 @@ export function PomodoroPanel({
         setIsStartingSession(false);
       }
     }
-    timer.start();
+    timer.start(selectedSession?.id ?? null);
+  }
+
+  /** Returns false when the save failed and the time was put back. */
+  async function saveRun() {
+    const run = timer.takeRun();
+
+    if (!run) {
+      return true;
+    }
+
+    try {
+      await onLogFocusRun(
+        activeSessionId(run.sessionId),
+        run.focusSeconds,
+        run.completedFocusCycles,
+      );
+      return true;
+    } catch {
+      // The workspace already shows the error message.
+      timer.giveBack(run);
+      return false;
+    }
   }
 
   async function saveFocusTime() {
@@ -98,12 +139,7 @@ export function PomodoroPanel({
 
     setIsSavingFocusRun(true);
     try {
-      await onLogFocusRun(
-        selectedSession?.id ?? null,
-        timer.focusSecondsLogged,
-        currentCyclesCompleted,
-      );
-      timer.reset();
+      await saveRun();
     } finally {
       setIsSavingFocusRun(false);
     }
@@ -116,15 +152,13 @@ export function PomodoroPanel({
 
     setIsSavingFocusRun(true);
     try {
-      if (hasFocusTimeToSave) {
-        await onLogFocusRun(
-          selectedSession.id,
-          timer.focusSecondsLogged,
-          currentCyclesCompleted,
-        );
+      if (!runBelongsElsewhere && !(await saveRun())) {
+        return;
       }
       await onCompleteSession(selectedSession.id);
-      timer.reset();
+      if (!hasFocusTimeToSave) {
+        timer.reset();
+      }
     } finally {
       setIsSavingFocusRun(false);
     }
@@ -255,8 +289,14 @@ export function PomodoroPanel({
           ))}
         </div>
 
+        {runBelongsElsewhere ? (
+          <p className="text-sm text-[var(--landing-text-muted)]" role="status">
+            {copy.pomodoro.runBelongsTo(runSessionId ? (runSession?.title ?? null) : null)}
+          </p>
+        ) : null}
+
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-          <Button className="w-full sm:w-auto" disabled={!canRun || controlsBusy} onClick={handlePrimaryAction}>
+          <Button className="w-full sm:w-auto" disabled={(!timer.isRunning && (!canRun || runBelongsElsewhere)) || controlsBusy} onClick={handlePrimaryAction}>
             {timer.isRunning ? (
               <Pause className="size-4" />
             ) : (

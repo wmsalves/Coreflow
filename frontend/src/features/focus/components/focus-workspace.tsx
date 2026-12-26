@@ -66,6 +66,7 @@ type FocusWorkspaceProps = {
   initialTodayFocusSeconds: number;
   initialWeekFocusSeconds: number;
   today: string;
+  userId: string;
 };
 
 function createDefaultInput(today: string): StudySessionInput {
@@ -102,6 +103,7 @@ export function FocusWorkspace({
   initialTodayFocusSeconds,
   initialWeekFocusSeconds,
   today,
+  userId,
 }: FocusWorkspaceProps) {
   const { locale } = useLandingPreferences();
   const copy = focusCopy[locale];
@@ -573,7 +575,9 @@ export function FocusWorkspace({
             onLogFocusRun={logFocusRun}
             onStartSession={startSession}
             selectedSession={selectedSession}
+            sessions={sessions}
             standaloneFocusSeconds={standaloneFocusSeconds}
+            userId={userId}
           />
         </aside>
       </section>
