@@ -6,6 +6,7 @@ import {
   clampSetting,
   createInitialState,
   defaultSettings,
+  giveBackRun,
   pomodoroSettingLimits,
   secondsForPhase,
   startTimer,
@@ -21,12 +22,16 @@ export function formatTimer(totalSeconds: number) {
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
-function readStored(key: string) {
+const syncEvent = "coreflow-pomodoro-sync";
+
+type StoredTimer = {
+  settings: PomodoroSettings;
+  state: PomodoroState;
+};
+
+function readStored(key: string): StoredTimer | null {
   try {
-    const stored = JSON.parse(window.localStorage.getItem(key) ?? "null") as {
-      settings: PomodoroSettings;
-      state: PomodoroState;
-    } | null;
+    const stored = JSON.parse(window.localStorage.getItem(key) ?? "null") as StoredTimer | null;
 
     return stored && typeof stored.state?.remainingSeconds === "number" && stored.settings
       ? stored
@@ -37,44 +42,52 @@ function readStored(key: string) {
 }
 
 export function usePomodoro(storageKey: string, initialSettings: PomodoroSettings = defaultSettings) {
-  const [settings, setSettings] = useState<PomodoroSettings>(initialSettings);
-  const [timerState, setTimerState] = useState<PomodoroState>(() => createInitialState(initialSettings));
+  const [data, setData] = useState<StoredTimer>(() => ({
+    settings: initialSettings,
+    state: createInitialState(initialSettings),
+  }));
+  const dataRef = useRef(data);
+  const { settings, state: timerState } = data;
 
-  const restored = useRef(false);
-
-  // Restore after hydration: the server does not know what the browser stored.
   useEffect(() => {
-    const restore = window.setTimeout(() => {
+    dataRef.current = data;
+  }, [data]);
+
+  // Adopt what this browser stored: after a reload, from another tab, or from a
+  // save that finished after this panel was opened again.
+  useEffect(() => {
+    function adopt() {
       const stored = readStored(storageKey);
-      restored.current = true;
 
       if (stored) {
-        setSettings(stored.settings);
-        setTimerState(advance(stored.state, stored.settings, Date.now()));
+        const state = advance(stored.state, stored.settings, Date.now());
+        dataRef.current = { settings: stored.settings, state };
+        setData(dataRef.current);
       }
-    }, 0);
+    }
 
-    return () => window.clearTimeout(restore);
+    // Deferred until after hydration: the server does not know what is stored.
+    const restore = window.setTimeout(adopt, 0);
+    window.addEventListener("storage", adopt);
+    window.addEventListener(syncEvent, adopt);
+
+    return () => {
+      window.clearTimeout(restore);
+      window.removeEventListener("storage", adopt);
+      window.removeEventListener(syncEvent, adopt);
+    };
   }, [storageKey]);
-
-  useEffect(() => {
-    if (!restored.current) {
-      return;
-    }
-
-    try {
-      window.localStorage.setItem(storageKey, JSON.stringify({ settings, state: timerState }));
-    } catch {
-      // Storage can be blocked; the timer still works until the page closes.
-    }
-  }, [settings, storageKey, timerState]);
 
   useEffect(() => {
     if (!timerState.isRunning) {
       return;
     }
 
-    const update = () => setTimerState((current) => advance(current, settings, Date.now()));
+    const update = () =>
+      setData((current) => ({
+        ...current,
+        state: advance(current.state, current.settings, Date.now()),
+      }));
     const timer = window.setInterval(update, 250);
     document.addEventListener("visibilitychange", update);
 
@@ -82,7 +95,28 @@ export function usePomodoro(storageKey: string, initialSettings: PomodoroSetting
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", update);
     };
-  }, [settings, timerState.isRunning]);
+  }, [timerState.isRunning]);
+
+  // Only user actions are stored, at once, even if the panel is already closed.
+  // Elapsed time needs no writing: it is derived from the anchor.
+  function commit(change: (current: StoredTimer, now: number) => StoredTimer) {
+    const now = Date.now();
+    const base = readStored(storageKey) ?? dataRef.current;
+    const next = change(
+      { settings: base.settings, state: advance(base.state, base.settings, now) },
+      now,
+    );
+
+    dataRef.current = next;
+    setData(next);
+
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(next));
+      window.dispatchEvent(new Event(syncEvent));
+    } catch {
+      // Storage can be blocked; the timer still works until the page closes.
+    }
+  }
 
   const progress = useMemo(() => {
     if (timerState.phase === "complete") {
@@ -94,42 +128,59 @@ export function usePomodoro(storageKey: string, initialSettings: PomodoroSetting
   }, [settings, timerState.phase, timerState.remainingSeconds]);
 
   function start(sessionId: string | null) {
-    const now = Date.now();
-    setTimerState((current) => startTimer(current, settings, sessionId, now));
+    commit((current, now) => ({
+      ...current,
+      state: startTimer(current.state, current.settings, sessionId, now),
+    }));
   }
 
   function pause() {
-    const now = Date.now();
-    setTimerState((current) => ({ ...advance(current, settings, now), isRunning: false }));
+    commit((current) => ({ ...current, state: { ...current.state, isRunning: false } }));
   }
 
   function reset() {
-    setTimerState(createInitialState(settings));
+    commit((current) => ({ ...current, state: createInitialState(current.settings) }));
+  }
+
+  /** Removes the run before it is saved, so that it cannot be saved twice. */
+  function takeRun() {
+    let taken: PomodoroState | null = null;
+
+    commit((current) => {
+      if (current.state.focusSeconds === 0) {
+        return current;
+      }
+
+      taken = current.state;
+      return { ...current, state: createInitialState(current.settings) };
+    });
+
+    return taken as PomodoroState | null;
+  }
+
+  function giveBack(run: PomodoroState) {
+    commit((current) => ({ ...current, state: giveBackRun(current.state, run) }));
   }
 
   function updateSettings(nextSettings: Partial<PomodoroSettings>) {
-    setSettings((current) => {
+    commit((current) => {
+      const previous = current.settings;
       const updated = {
-        cycles: clampSetting(nextSettings.cycles ?? current.cycles, pomodoroSettingLimits.cycles.min, pomodoroSettingLimits.cycles.max),
-        focusMinutes: clampSetting(nextSettings.focusMinutes ?? current.focusMinutes, pomodoroSettingLimits.focusMinutes.min, pomodoroSettingLimits.focusMinutes.max),
-        longBreakMinutes: clampSetting(nextSettings.longBreakMinutes ?? current.longBreakMinutes, pomodoroSettingLimits.longBreakMinutes.min, pomodoroSettingLimits.longBreakMinutes.max),
-        shortBreakMinutes: clampSetting(nextSettings.shortBreakMinutes ?? current.shortBreakMinutes, pomodoroSettingLimits.shortBreakMinutes.min, pomodoroSettingLimits.shortBreakMinutes.max),
+        cycles: clampSetting(nextSettings.cycles ?? previous.cycles, pomodoroSettingLimits.cycles.min, pomodoroSettingLimits.cycles.max),
+        focusMinutes: clampSetting(nextSettings.focusMinutes ?? previous.focusMinutes, pomodoroSettingLimits.focusMinutes.min, pomodoroSettingLimits.focusMinutes.max),
+        longBreakMinutes: clampSetting(nextSettings.longBreakMinutes ?? previous.longBreakMinutes, pomodoroSettingLimits.longBreakMinutes.min, pomodoroSettingLimits.longBreakMinutes.max),
+        shortBreakMinutes: clampSetting(nextSettings.shortBreakMinutes ?? previous.shortBreakMinutes, pomodoroSettingLimits.shortBreakMinutes.min, pomodoroSettingLimits.shortBreakMinutes.max),
       };
 
-      setTimerState((timer) => {
-        if (timer.isRunning) {
-          return timer;
-        }
+      if (current.state.isRunning) {
+        return { ...current, settings: updated };
+      }
 
-        const phase = timer.phase === "complete" ? "focus" : timer.phase;
-        return {
-          ...timer,
-          phase,
-          remainingSeconds: secondsForPhase(phase, updated),
-        };
-      });
-
-      return updated;
+      const phase = current.state.phase === "complete" ? "focus" : current.state.phase;
+      return {
+        settings: updated,
+        state: { ...current.state, phase, remainingSeconds: secondsForPhase(phase, updated) },
+      };
     });
   }
 
@@ -147,5 +198,7 @@ export function usePomodoro(storageKey: string, initialSettings: PomodoroSetting
     start,
     pause,
     updateSettings,
+    takeRun,
+    giveBack,
   };
 }

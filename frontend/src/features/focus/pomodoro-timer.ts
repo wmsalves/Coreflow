@@ -144,3 +144,19 @@ export function startTimer(
     sessionId: isNewRun ? sessionId : base.sessionId,
   };
 }
+
+/** Puts back a run whose save failed, without dropping a run started meanwhile. */
+export function giveBackRun(current: PomodoroState, taken: PomodoroState): PomodoroState {
+  const isEmpty =
+    !current.isRunning && current.focusSeconds === 0 && current.completedFocusCycles === 0;
+
+  if (isEmpty) {
+    return taken;
+  }
+
+  return {
+    ...current,
+    completedFocusCycles: current.completedFocusCycles + taken.completedFocusCycles,
+    focusSeconds: current.focusSeconds + taken.focusSeconds,
+  };
+}

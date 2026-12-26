@@ -69,13 +69,17 @@ export function PomodoroPanel({
   const runBelongsElsewhere =
     timerHasProgress && timer.sessionId !== (selectedSession?.id ?? null);
   const runSession = sessions.find((session) => session.id === timer.sessionId);
-  const runSessionId =
-    runSession &&
-    runSession.status !== "completed" &&
-    runSession.status !== "canceled" &&
-    runSession.status !== "archived"
-      ? runSession.id
+  function activeSessionId(sessionId: string | null) {
+    const session = sessions.find((item) => item.id === sessionId);
+    return session &&
+      session.status !== "completed" &&
+      session.status !== "canceled" &&
+      session.status !== "archived"
+      ? session.id
       : null;
+  }
+
+  const runSessionId = activeSessionId(timer.sessionId);
   const primaryLabel = timer.isRunning
     ? copy.actions.pause
     : timer.remainingSeconds < timer.settings.focusMinutes * 60
@@ -106,6 +110,28 @@ export function PomodoroPanel({
     timer.start(selectedSession?.id ?? null);
   }
 
+  /** Returns false when the save failed and the time was put back. */
+  async function saveRun() {
+    const run = timer.takeRun();
+
+    if (!run) {
+      return true;
+    }
+
+    try {
+      await onLogFocusRun(
+        activeSessionId(run.sessionId),
+        run.focusSeconds,
+        run.completedFocusCycles,
+      );
+      return true;
+    } catch {
+      // The workspace already shows the error message.
+      timer.giveBack(run);
+      return false;
+    }
+  }
+
   async function saveFocusTime() {
     if (!hasFocusTimeToSave) {
       return;
@@ -113,12 +139,7 @@ export function PomodoroPanel({
 
     setIsSavingFocusRun(true);
     try {
-      await onLogFocusRun(
-        runSessionId,
-        timer.focusSecondsLogged,
-        currentCyclesCompleted,
-      );
-      timer.reset();
+      await saveRun();
     } finally {
       setIsSavingFocusRun(false);
     }
@@ -131,16 +152,11 @@ export function PomodoroPanel({
 
     setIsSavingFocusRun(true);
     try {
-      const savesRun = hasFocusTimeToSave && !runBelongsElsewhere;
-      if (savesRun) {
-        await onLogFocusRun(
-          selectedSession.id,
-          timer.focusSecondsLogged,
-          currentCyclesCompleted,
-        );
+      if (!runBelongsElsewhere && !(await saveRun())) {
+        return;
       }
       await onCompleteSession(selectedSession.id);
-      if (!runBelongsElsewhere) {
+      if (!hasFocusTimeToSave) {
         timer.reset();
       }
     } finally {
