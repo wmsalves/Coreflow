@@ -16,6 +16,7 @@ import { ConfirmationModal } from "@/components/ui/confirmation-modal";
 import { Input } from "@/components/ui/input";
 import { MobileSheet } from "@/components/ui/mobile-sheet";
 import { StatusNotice } from "@/components/ui/status-notice";
+import { addDays, toDateKey } from "@/lib/date";
 import { focusCopy } from "@/features/focus/content/focus-copy";
 import {
   createStudySessionAction,
@@ -66,14 +67,8 @@ type FocusWorkspaceProps = {
   initialWeekFocusSeconds: number;
 };
 
-function addDays(dateKey: string, amount: number) {
-  const date = new Date(`${dateKey}T00:00:00.000Z`);
-  date.setUTCDate(date.getUTCDate() + amount);
-  return date.toISOString().slice(0, 10);
-}
-
 function createDefaultInput(): StudySessionInput {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = toDateKey(new Date());
 
   return {
     description: "",

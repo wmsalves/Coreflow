@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { captureServerError } from "@/lib/monitoring/server";
 import { requireUser } from "@/lib/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { getTimeZone } from "@/lib/time-zone";
+import { toDateKey } from "@/lib/date";
 import { getOptionalString, getRequiredString } from "@/lib/utils";
 
 export type HabitActionState = {
@@ -71,7 +73,7 @@ export async function toggleHabitCompletionAction(
 
   try {
     const habitId = getRequiredString(formData, "habitId");
-    const today = new Date().toISOString().slice(0, 10);
+    const today = toDateKey(new Date(), await getTimeZone());
 
     const { data: existingLog, error: existingLogError } = await supabase
       .from("habit_logs")
