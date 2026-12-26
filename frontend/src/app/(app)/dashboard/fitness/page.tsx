@@ -1,10 +1,10 @@
 import { FitnessWorkspace } from "@/features/fitness/components/fitness-workspace";
 import { getFitnessWorkspaceData } from "@/features/fitness/queries";
-import { requireAccessToken, requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 
 export default async function FitnessPage() {
-  const [user, accessToken] = await Promise.all([requireUser(), requireAccessToken()]);
-  const fitnessData = await getFitnessWorkspaceData(user.id, accessToken);
+  const user = await requireUser();
+  const fitnessData = await getFitnessWorkspaceData(user.id);
 
   return (
     <FitnessWorkspace

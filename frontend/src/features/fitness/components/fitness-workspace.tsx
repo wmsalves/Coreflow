@@ -1004,6 +1004,27 @@ export function FitnessWorkspace({
                   ) : null}
                 </div>
               )}
+              <p className="text-xs text-[var(--landing-text-muted)]">
+                {copy.catalog.credit}{" "}
+                <a
+                  className="underline"
+                  href="https://github.com/laurentwu/open-exercises-dataset"
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  Open Exercises Dataset
+                </a>{" "}
+                (
+                <a
+                  className="underline"
+                  href="https://creativecommons.org/licenses/by/4.0/"
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  CC BY 4.0
+                </a>
+                )
+              </p>
             </CardContent>
           </Card>
 
@@ -1120,9 +1141,11 @@ function ExerciseResultCard({
             <Badge variant="muted">
               {getMetaValue(exercise.bodyPart, commonCopy.notSpecified)}
             </Badge>
-            <Badge variant="muted">
-              {getMetaValue(exercise.target, commonCopy.notSpecified)}
-            </Badge>
+            {exercise.target !== exercise.bodyPart ? (
+              <Badge variant="muted">
+                {getMetaValue(exercise.target, commonCopy.notSpecified)}
+              </Badge>
+            ) : null}
           </div>
         </div>
         <p className="text-sm text-[var(--landing-text-muted)]">
@@ -1257,7 +1280,7 @@ function ExerciseInspector({
                 {exercise.name}
               </h2>
               <p className="text-sm leading-6 text-[var(--landing-text-muted)]">
-                {[bodyPart, target, equipment].join(commonCopy.slashSeparator)}
+                {(target === bodyPart ? [bodyPart, equipment] : [bodyPart, target, equipment]).join(commonCopy.slashSeparator)}
               </p>
             </div>
           </div>
@@ -1660,7 +1683,7 @@ function WorkoutBuilder({
                                   {item.name}
                                 </h3>
                                 <p className="mt-1 text-sm text-[var(--landing-text-muted)]">
-                                  {[
+                                  {Array.from(new Set([
                                     getMetaValue(
                                       item.bodyPart,
                                       commonCopy.notSpecified,
@@ -1669,7 +1692,7 @@ function WorkoutBuilder({
                                       item.target,
                                       commonCopy.notSpecified,
                                     ),
-                                  ].join(commonCopy.slashSeparator)}
+                                  ])).join(commonCopy.slashSeparator)}
                                 </p>
                               </div>
                               <button
@@ -1785,7 +1808,7 @@ function WorkoutBuilder({
                                 {item.exercise.name}
                               </h3>
                               <p className="mt-1 text-sm text-[var(--landing-text-muted)]">
-                                {[
+                                {Array.from(new Set([
                                   getMetaValue(
                                     item.exercise.bodyPart,
                                     commonCopy.notSpecified,
@@ -1794,7 +1817,7 @@ function WorkoutBuilder({
                                     item.exercise.target,
                                     commonCopy.notSpecified,
                                   ),
-                                ].join(commonCopy.slashSeparator)}
+                                ])).join(commonCopy.slashSeparator)}
                               </p>
                             </div>
                           </div>
@@ -1986,7 +2009,7 @@ function ExerciseMedia({
       {media?.type === "image" || media?.type === "gif" ? (
         <Image
           alt={exercise.name}
-          className="object-cover"
+          className="bg-white object-contain"
           fill
           sizes="(max-width: 768px) 100vw, 420px"
           src={media.url}
@@ -2099,7 +2122,7 @@ function WeightField({
 function InstructionList({ exercise }: { exercise: ExerciseDetail }) {
   return (
     <ol className="space-y-2 text-sm leading-6 text-[var(--landing-text-muted)]">
-      {exercise.instructions.slice(0, 3).map((instruction, index) => (
+      {exercise.instructions.map((instruction, index) => (
         <li className="flex gap-3" key={`${exercise.id}-instruction-${index}`}>
           <span className="font-semibold text-[var(--landing-accent)]">
             {index + 1}

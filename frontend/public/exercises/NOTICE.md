@@ -1,0 +1,1 @@
+Exercise animations and data: Open Exercises Dataset by Laurent Wu (https://github.com/laurentwu/open-exercises-dataset), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source commit 02e4fd1. Changes: selection of exercises, Portuguese translation and adaptation of texts, still frames extracted from the animations.
