@@ -4,16 +4,14 @@ import dynamic from "next/dynamic";
 import type { CSSProperties } from "react";
 import { useRef } from "react";
 import { landingCopy } from "@/features/landing/content/landing-copy";
-import { LandingBackdrop } from "@/features/landing/components/landing-backdrop";
 import { LandingHeader } from "@/features/landing/components/landing-header";
 import { HeroSection } from "@/features/landing/components/sections/hero-section";
 import { useLandingCardMotion } from "@/features/landing/hooks/use-landing-card-motion";
-import { useLandingCursorLight } from "@/features/landing/hooks/use-landing-cursor-light";
 import { useLandingHeaderScroll } from "@/features/landing/hooks/use-landing-header-scroll";
 import { useLandingPreferences } from "@/features/landing/hooks/use-landing-preferences";
 import { useLandingPreviewMotion } from "@/features/landing/hooks/use-landing-preview-motion";
 import { useLandingReveal } from "@/features/landing/hooks/use-landing-reveal";
-import { landingThemeStyles } from "@/features/landing/lib/theme-styles";
+import { appThemeStyle } from "@/features/landing/lib/app-theme";
 
 const ProblemSection = dynamic(() =>
   import("@/features/landing/components/sections/problem-section").then(
@@ -57,7 +55,6 @@ export function LandingPage({ userEmail }: LandingPageProps) {
   const previewRef = useRef<HTMLDivElement>(null);
 
   useLandingReveal(locale, theme);
-  useLandingCursorLight(mainRef);
   useLandingCardMotion();
   useLandingPreviewMotion(previewRef);
 
@@ -69,12 +66,10 @@ export function LandingPage({ userEmail }: LandingPageProps) {
   return (
     <main
       ref={mainRef}
-      className="relative min-h-screen overflow-x-hidden bg-(--landing-bg) text-(--landing-text)"
+      className="app-theme relative min-h-screen overflow-x-hidden bg-(--landing-bg) text-(--landing-text)"
       data-theme={theme}
-      style={landingThemeStyles[theme] as CSSProperties}
+      style={appThemeStyle(theme)}
     >
-      <LandingBackdrop theme={theme} />
-
       <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col px-4 pb-16 pt-24 sm:px-6 sm:pb-20 sm:pt-32 lg:px-8 lg:pt-32">
         <LandingHeader
           controls={copy.controls}

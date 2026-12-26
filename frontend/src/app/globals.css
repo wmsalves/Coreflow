@@ -78,14 +78,18 @@ html {
   scrollbar-gutter: stable;
 }
 
-/* The page behind the signed-in app follows its theme, also when it bounces on a phone. */
+/* The page behind the app and the public pages follows its theme, also when it bounces on a phone. */
 html:has(.dashboard-experience[data-theme="light"]),
-html:has(.dashboard-experience[data-theme="light"]) body {
+html:has(.dashboard-experience[data-theme="light"]) body,
+html:has(.app-theme[data-theme="light"]),
+html:has(.app-theme[data-theme="light"]) body {
   background: #eff1f6;
 }
 
 html:has(.dashboard-experience[data-theme="dark"]),
-html:has(.dashboard-experience[data-theme="dark"]) body {
+html:has(.dashboard-experience[data-theme="dark"]) body,
+html:has(.app-theme[data-theme="dark"]),
+html:has(.app-theme[data-theme="dark"]) body {
   background: #0f1015;
 }
 
@@ -554,7 +558,8 @@ select {
   color: var(--foreground);
 }
 
-body:has(.dashboard-experience) {
+body:has(.dashboard-experience),
+body:has(.app-theme) {
   font-family: var(--font-lexend), var(--font-sans);
 }
 

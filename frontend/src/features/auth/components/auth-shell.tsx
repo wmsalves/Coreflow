@@ -1,15 +1,14 @@
 ﻿"use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { authCopy, type AuthMode } from "@/features/auth/content/auth-copy";
 import { landingCopy } from "@/features/landing/content/landing-copy";
-import { LandingBackdrop } from "@/features/landing/components/landing-backdrop";
 import { LandingHeader } from "@/features/landing/components/landing-header";
 import { useLandingPreferences } from "@/features/landing/hooks/use-landing-preferences";
 import { useLandingReveal } from "@/features/landing/hooks/use-landing-reveal";
 import { revealStyle } from "@/features/landing/lib/reveal";
-import { landingThemeStyles } from "@/features/landing/lib/theme-styles";
+import { appThemeStyle } from "@/features/landing/lib/app-theme";
 
 type AuthShellProps = {
   children: ReactNode;
@@ -45,11 +44,10 @@ export function AuthShell({ children, mode }: AuthShellProps) {
 
   return (
     <main
-      className="relative min-h-screen overflow-x-hidden bg-(--landing-bg) text-(--landing-text)"
+      className="app-theme relative min-h-screen overflow-x-hidden bg-(--landing-bg) text-(--landing-text)"
       data-theme={theme}
-      style={landingThemeStyles[theme] as CSSProperties}
+      style={appThemeStyle(theme)}
     >
-      <LandingBackdrop priority="compact" theme={theme} />
       <LandingHeader
         controls={marketingCopy.controls}
         copy={headerCopy}
