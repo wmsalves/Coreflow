@@ -544,7 +544,7 @@ export const landingCopy: Record<LandingLocale, LandingCopy> = {
         {
           title: "Recursos",
           links: [
-            { href: "#", label: "Documentacao" },
+            { href: "#", label: "Documentação" },
             { href: "#", label: "API" },
             { href: "#", label: "Changelog" },
             { href: "#", label: "Privacidade e termos" },
