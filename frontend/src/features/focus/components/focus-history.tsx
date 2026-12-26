@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { CheckCircle2, Clock3, TimerReset } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -5,6 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Disclosure } from "@/components/ui/disclosure";
 import type { FocusCopy } from "@/features/focus/content/focus-copy";
 import type { FocusRunHistory, StudySession } from "@/features/focus/types/focus-types";
+import { useLandingPreferences } from "@/features/landing/hooks/use-landing-preferences";
+import { useLocalDate } from "@/lib/use-local-date";
 
 type FocusHistoryProps = {
   completedSessions: StudySession[];
@@ -13,6 +17,9 @@ type FocusHistoryProps = {
 };
 
 export function FocusHistory({ completedSessions, copy, history }: FocusHistoryProps) {
+  const { locale } = useLandingPreferences();
+  const formatDate = useLocalDate(locale);
+
   return (
     <Card>
       <CardHeader>
@@ -55,7 +62,7 @@ export function FocusHistory({ completedSessions, copy, history }: FocusHistoryP
                   </div>
                   <div className="rounded-[1rem] border border-[var(--landing-border)] bg-[var(--landing-bg-elevated)] px-3 py-2 text-sm text-[var(--landing-text-muted)]">
                     {copy.list.completedAt(
-                      new Date(session.completedAt ?? session.dueDate).toLocaleString(),
+                      formatDate(session.completedAt ?? session.dueDate),
                     )}
                   </div>
                 </div>

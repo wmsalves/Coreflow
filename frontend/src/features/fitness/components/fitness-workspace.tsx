@@ -59,6 +59,7 @@ import { useLandingPreferences } from "@/features/landing/hooks/use-landing-pref
 import { analyticsEvents } from "@/lib/analytics/events";
 import { trackEvent, trackEventOnce, trackOnboardingCompletion } from "@/lib/analytics/client";
 import { captureClientError } from "@/lib/monitoring/client";
+import { useLocalDate } from "@/lib/use-local-date";
 import { cn } from "@/lib/utils";
 
 type LoadState = "idle" | "loading" | "error";
@@ -1423,6 +1424,8 @@ function WorkoutBuilder({
   sortedPlanExercises: WorkoutPlan["exercises"];
   startingWorkout: boolean;
 }) {
+  const { locale } = useLandingPreferences();
+  const formatDate = useLocalDate(locale);
   return (
     <aside className="space-y-6">
       <Modal
@@ -1566,7 +1569,7 @@ function WorkoutBuilder({
                     </p>
                     <p className="mt-1 text-[var(--landing-text-muted)]">
                       {copy.logs.completedAt(
-                        new Date(log.completedAt).toLocaleString(),
+                        formatDate(log.completedAt),
                       )}
                     </p>
                   </div>
