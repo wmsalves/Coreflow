@@ -10,6 +10,13 @@ const defaultSettings: PomodoroSettings = {
   shortBreakMinutes: 5,
 };
 
+export const pomodoroSettingLimits = {
+  cycles: { max: 8, min: 1 },
+  focusMinutes: { max: 120, min: 5 },
+  longBreakMinutes: { max: 45, min: 5 },
+  shortBreakMinutes: { max: 30, min: 1 },
+} satisfies Record<keyof PomodoroSettings, { max: number; min: number }>;
+
 type PomodoroState = {
   cycle: number;
   completedFocusCycles: number;
@@ -146,10 +153,10 @@ export function usePomodoro(initialSettings: PomodoroSettings = defaultSettings)
   function updateSettings(nextSettings: Partial<PomodoroSettings>) {
     setSettings((current) => {
       const updated = {
-        cycles: clampSetting(nextSettings.cycles ?? current.cycles, 1, 8),
-        focusMinutes: clampSetting(nextSettings.focusMinutes ?? current.focusMinutes, 5, 120),
-        longBreakMinutes: clampSetting(nextSettings.longBreakMinutes ?? current.longBreakMinutes, 5, 45),
-        shortBreakMinutes: clampSetting(nextSettings.shortBreakMinutes ?? current.shortBreakMinutes, 1, 30),
+        cycles: clampSetting(nextSettings.cycles ?? current.cycles, pomodoroSettingLimits.cycles.min, pomodoroSettingLimits.cycles.max),
+        focusMinutes: clampSetting(nextSettings.focusMinutes ?? current.focusMinutes, pomodoroSettingLimits.focusMinutes.min, pomodoroSettingLimits.focusMinutes.max),
+        longBreakMinutes: clampSetting(nextSettings.longBreakMinutes ?? current.longBreakMinutes, pomodoroSettingLimits.longBreakMinutes.min, pomodoroSettingLimits.longBreakMinutes.max),
+        shortBreakMinutes: clampSetting(nextSettings.shortBreakMinutes ?? current.shortBreakMinutes, pomodoroSettingLimits.shortBreakMinutes.min, pomodoroSettingLimits.shortBreakMinutes.max),
       };
 
       setTimerState((timer) => {
