@@ -21,143 +21,58 @@ export const dashboardCopy = {
       },
     },
     dashboard: {
-      badge: "Today view",
-      title: "Your day, in command.",
-      description:
-        "See what needs action, resume what is already moving, and close the day with one record of execution.",
-      summary: {
-        title: "Execution control",
-        description:
-          "Start with open loops. Keep the day moving from one surface.",
-        habitsProgress: (completed: number, total: number) =>
-          `${completed}/${total} habits checked`,
-        focusProgress: (today: number, week: number) =>
-          `${formatDuration(today)} focused today · ${formatDuration(week)} this week`,
-        modulesInMotion: (value: number) => `${value}/3 systems moving`,
+      today: "Today",
+      areas: { habits: "Habits", focus: "Focus", workout: "Workout" },
+      open: { habits: "Open habits", focus: "Open focus", workout: "Open workouts" },
+      doneOfTotal: (done: number, total: number) => `${done} of ${total}`,
+      next: {
+        start: "To begin",
+        firstHabit: "Create your first habit",
+        resume: "Continue",
+        check: "Check in today",
+        upNext: "Up next",
+        ready: "Ready when you are",
+        trainTitle: "Train",
+        allDone: "All done",
+        allDoneTitle: "Your day is complete",
+        habitsLeft: (count: number) => (count === 1 ? "1 habit left" : `${count} habits left`),
+        exercises: (done: number, total: number) => `${done} of ${total} exercises`,
+        focused: (seconds: number) => `${formatDuration(seconds)} focused today`,
+        plans: (count: number) => (count === 1 ? "1 plan saved" : `${count} plans saved`),
       },
-      ftue: {
-        badge: "Starter day",
-        title: "Coreflow is ready before your data is.",
-        description:
-          "Use this starting state to feel the loop: set one baseline, run one focused block, then add training when you are ready.",
-        progress: "0/3 started",
-        starterRows: [
-          {
-            action: "Create the first habit",
-            description: "Pick one small action you can check off today.",
-            href: "/dashboard/habits",
-            title: "Set the daily baseline",
-          },
-          {
-            action: "Plan a focus block",
-            description: "Give the timer a clear target before you start.",
-            href: "/dashboard/focus",
-            title: "Protect one work block",
-          },
-          {
-            action: "Open training",
-            description: "Create a plan when physical execution belongs in the day.",
-            href: "/dashboard/fitness",
-            title: "Prepare training",
-          },
-        ],
-      },
-      moduleCards: {
-        habits: {
-          eyebrow: "Rituals",
-          title: "Daily baseline",
-          ready: "Daily routine is on track.",
-          empty: "No daily baseline yet. Create the first habit to give the day structure.",
-          pending: (count: number) => `${count} habits still need a check-in`,
-          completed: (completed: number, total: number) =>
-            `${completed}/${total} completed today`,
-          openAction: "Open habits",
-        },
-        focus: {
-          eyebrow: "Deep work",
-          title: "Focus queue",
-          active: (title: string) => `Active session: ${title}`,
-          next: (title: string) => `Next up: ${title}`,
-          empty: "No deep work block is planned yet.",
-          summary: (completed: number, pending: number) =>
-            `${completed} completed · ${pending} pending`,
-          resumeAction: "Resume focus",
-          planAction: "Open focus",
-        },
-        fitness: {
-          eyebrow: "Training",
-          title: "Training execution",
-          active: (name: string) => `Workout in progress: ${name}`,
-          activeFallback: "Workout in progress",
-          latest: (name: string) => `Latest workout: ${name}`,
-          empty: "No workout plan is ready yet.",
-          progress: (completed: number, total: number, remaining: number) =>
-            `${completed}/${total} completed · ${remaining} remaining`,
-          readyPlans: (count: number) => `${count} plans ready`,
-          skipped: (count: number) => `${count} skipped`,
-          resumeAction: "Resume workout",
-          buildAction: "Open fitness",
-        },
-      },
-      quickActions: {
-        title: "Keep the day moving",
-        description:
-          "Choose the smallest useful action that moves the day forward.",
+      actions: {
         createHabit: "Create habit",
-        planFocusSession: "Plan focus session",
+        resumeFocus: "Resume focus",
         startFocus: "Start focus",
-        openWorkoutBuilder: "Open workout builder",
+        resumeWorkout: "Resume workout",
+        openWorkout: "Open workouts",
+        openHabits: "Open habits",
       },
-      nextAction: {
-        title: "Recommended move",
-        reasons: {
-          firstRun: "Start with one habit. It gives the dashboard a real signal and lets you feel the execution loop immediately.",
-          resumeFocus: "You already have a focus session in motion. Pick it back up before context drifts.",
-          resumeWorkout: "Your workout is already open. Finishing it now keeps the execution history clean.",
-          habitsPending: (count: number) => `${count} habits still need a check-in. Clear those first so the day starts with visible progress.`,
-          nextFocus: (title: string) => `Your next planned focus block is ${title}. Start there when you are ready for deeper work.`,
-          readyWorkout: "A workout plan is ready to run. Use it when you want a more structured execution block.",
-          firstStep: "There is no daily momentum yet. Start with one habit so the dashboard has something real to track.",
-        },
+      habits: {
+        doneToday: "done today",
+        left: (count: number) => (count === 1 ? "1 left today" : `${count} left today`),
+        more: (count: number) => `and ${count} more`,
+        complete: "All checked today",
+        empty: "One small action a day",
       },
-      secondaryMetrics: {
-        title: "Daily signals",
-        description:
-          "The original dashboard metrics stay here as a secondary read on system health.",
+      focus: {
+        today: (week: number) => `today, ${formatDuration(week)} this week`,
+        next: (title: string) => `Next: ${title}`,
+        nextDue: (date: string | null) => (date ? `next, due ${date}` : "next, due today"),
+        empty: "Plan your first session",
+        none: "No session planned",
+        running: (title: string) => `In progress: ${title}`,
+        inProgress: "in progress",
+        doneSessions: (count: number) => (count === 1 ? "1 session done today" : `${count} sessions done today`),
       },
-      metrics: {
-        habitsToday: {
-          label: "Habits completed today",
-          detail:
-            "Daily completions are powered by habit log entries for the current day.",
-        },
-        completionRate: {
-          label: "Daily completion rate",
-          detail:
-            "A quick signal for whether your day is keeping pace with your targets.",
-        },
-        longestStreak: {
-          label: "Longest active streak",
-          detail:
-            "Computed from consecutive completion dates so streaks survive refreshes and deploys.",
-        },
-        modulesInProgress: {
-          label: "Modules in progress",
-          detail: "Counts modules with saved records for the signed-in user.",
-        },
-      },
-      habitMomentum: {
-        title: "Habit momentum",
-        description:
-          "Keep the unfinished habits visible so you can close the loop without hunting through the module.",
-        emptyTitle: "No habits yet",
-        emptyDescription:
-          "Create your first habit to give the day a repeatable starting point.",
-        emptyAction: "Create a habit",
-        doneToday: "Done today",
-        pending: "Pending",
-        habitStats: (currentStreak: number, completionsThisWeek: number) =>
-          `${currentStreak} day streak · ${completionsThisWeek} completions this week`,
+      workout: {
+        active: "exercises in progress",
+        latest: "exercises in the last workout",
+        today: "exercises done today",
+        inProgress: "Workout in progress",
+        last: (name: string | null) => (name ? `Last: ${name}` : "Last workout"),
+        ready: "Plan ready to run",
+        empty: "Build a plan",
       },
     },
     habits: {
@@ -390,146 +305,58 @@ export const dashboardCopy = {
       },
     },
     dashboard: {
-      badge: "Hoje",
-      title: "Seu dia sob comando.",
-      description:
-        "Veja o que precisa de ação, retome o que já está em movimento e feche o dia com um único registro de execução.",
-      summary: {
-        title: "Controle de execução",
-        description:
-          "Comece pelos ciclos abertos. Mantenha o dia em movimento em uma única superfície.",
-        habitsProgress: (completed: number, total: number) =>
-          `${completed}/${total} hábitos marcados`,
-        focusProgress: (today: number, week: number) =>
-          `${formatDuration(today)} de foco hoje · ${formatDuration(week)} nesta semana`,
-        modulesInMotion: (value: number) => `${value}/3 sistemas em movimento`,
+      today: "Hoje",
+      areas: { habits: "Hábitos", focus: "Foco", workout: "Treino" },
+      open: { habits: "Abrir hábitos", focus: "Abrir foco", workout: "Abrir treino" },
+      doneOfTotal: (done: number, total: number) => `${done} de ${total}`,
+      next: {
+        start: "Para começar",
+        firstHabit: "Crie seu primeiro hábito",
+        resume: "Continuar",
+        check: "Marcar hoje",
+        upNext: "A seguir",
+        ready: "Quando quiser",
+        trainTitle: "Treinar",
+        allDone: "Tudo certo",
+        allDoneTitle: "Seu dia está completo",
+        habitsLeft: (count: number) => (count === 1 ? "Falta 1 hábito" : `Faltam ${count} hábitos`),
+        exercises: (done: number, total: number) => `${done} de ${total} exercícios`,
+        focused: (seconds: number) => `${formatDuration(seconds)} de foco hoje`,
+        plans: (count: number) => (count === 1 ? "1 plano salvo" : `${count} planos salvos`),
       },
-      ftue: {
-        badge: "Dia inicial",
-        title: "Coreflow já está pronto antes dos seus dados.",
-        description:
-          "Use este estado inicial para sentir o ciclo: defina uma base, execute um bloco de foco e adicione treino quando fizer sentido.",
-        progress: "0/3 iniciados",
-        starterRows: [
-          {
-            action: "Criar o primeiro hábito",
-            description: "Escolha uma ação pequena para marcar ainda hoje.",
-            href: "/dashboard/habits",
-            title: "Definir a base diária",
-          },
-          {
-            action: "Planejar foco",
-            description: "Dê ao timer um alvo claro antes de começar.",
-            href: "/dashboard/focus",
-            title: "Proteger um bloco",
-          },
-          {
-            action: "Abrir treino",
-            description: "Crie um plano quando a execução física entrar no dia.",
-            href: "/dashboard/fitness",
-            title: "Preparar treino",
-          },
-        ],
-      },
-      moduleCards: {
-        habits: {
-          eyebrow: "Rituais",
-          title: "Base diária",
-          ready: "A rotina diária está em dia.",
-          empty:
-            "Nenhuma base diária ainda. Crie o primeiro hábito para dar estrutura ao dia.",
-          pending: (count: number) =>
-            `${count} hábitos ainda precisam de check-in`,
-          completed: (completed: number, total: number) =>
-            `${completed}/${total} concluídos hoje`,
-          openAction: "Abrir hábitos",
-        },
-        focus: {
-          eyebrow: "Trabalho profundo",
-          title: "Fila de foco",
-          active: (title: string) => `Sessão ativa: ${title}`,
-          next: (title: string) => `Próxima: ${title}`,
-          empty: "Nenhum bloco de trabalho profundo planejado ainda.",
-          summary: (completed: number, pending: number) =>
-            `${completed} concluídas · ${pending} pendentes`,
-          resumeAction: "Retomar foco",
-          planAction: "Abrir foco",
-        },
-        fitness: {
-          eyebrow: "Treino",
-          title: "Execução física",
-          active: (name: string) => `Treino em andamento: ${name}`,
-          activeFallback: "Treino em andamento",
-          latest: (name: string) => `Último treino: ${name}`,
-          empty: "Nenhum plano de treino pronto ainda.",
-          progress: (completed: number, total: number, remaining: number) =>
-            `${completed}/${total} concluídos · ${remaining} restantes`,
-          readyPlans: (count: number) => `${count} planos prontos`,
-          skipped: (count: number) => `${count} pulados`,
-          resumeAction: "Retomar treino",
-          buildAction: "Abrir treino",
-        },
-      },
-      quickActions: {
-        title: "Manter o dia em movimento",
-        description:
-          "Escolha a menor ação útil que faz o dia avançar.",
+      actions: {
         createHabit: "Criar hábito",
-        planFocusSession: "Planejar foco",
+        resumeFocus: "Retomar foco",
         startFocus: "Iniciar foco",
-        openWorkoutBuilder: "Abrir treino",
+        resumeWorkout: "Retomar treino",
+        openWorkout: "Abrir treino",
+        openHabits: "Abrir hábitos",
       },
-      nextAction: {
-        title: "Movimento recomendado",
-        reasons: {
-          firstRun: "Comece por um hábito. Ele dá ao dashboard um sinal real e mostra o ciclo de execução imediatamente.",
-          resumeFocus: "Você já tem uma sessão de foco em andamento. Retome antes que o contexto esfrie.",
-          resumeWorkout: "Seu treino já está aberto. Finalizar agora mantém o histórico de execução limpo.",
-          habitsPending: (count: number) => `${count} hábitos ainda precisam de check-in. Resolva isso primeiro para o dia ganhar progresso visível.`,
-          nextFocus: (title: string) => `Seu próximo bloco planejado de foco é ${title}. Comece por ele quando quiser entrar em trabalho profundo.`,
-          readyWorkout: "Já existe um plano de treino pronto para executar. Use quando quiser um bloco mais estruturado.",
-          firstStep: "Ainda não existe ritmo no dia. Comece por um hábito para o dashboard ter algo real para acompanhar.",
-        },
+      habits: {
+        doneToday: "feitos hoje",
+        left: (count: number) => (count === 1 ? "Falta 1 hoje" : `Faltam ${count} hoje`),
+        more: (count: number) => `e mais ${count}`,
+        complete: "Tudo marcado hoje",
+        empty: "Uma ação pequena por dia",
       },
-      secondaryMetrics: {
-        title: "Sinais do dia",
-        description:
-          "As métricas originais continuam aqui como leitura secundária da saúde do sistema.",
+      focus: {
+        today: (week: number) => `hoje, ${formatDuration(week)} na semana`,
+        next: (title: string) => `Próxima: ${title}`,
+        nextDue: (date: string | null) => (date ? `próxima, para ${date}` : "próxima, para hoje"),
+        empty: "Planeje a primeira sessão",
+        none: "Nenhuma sessão planejada",
+        running: (title: string) => `Em andamento: ${title}`,
+        inProgress: "em andamento",
+        doneSessions: (count: number) => (count === 1 ? "1 sessão concluída hoje" : `${count} sessões concluídas hoje`),
       },
-      metrics: {
-        habitsToday: {
-          label: "Hábitos concluídos hoje",
-          detail:
-            "Conclusões diárias usam registros de hábito criados para o dia atual.",
-        },
-        completionRate: {
-          label: "Taxa diária de conclusão",
-          detail:
-            "Um sinal rápido para saber se o dia está acompanhando suas metas.",
-        },
-        longestStreak: {
-          label: "Maior sequência ativa",
-          detail:
-            "Calculada por datas consecutivas para manter as sequências após recarregamentos e deploys.",
-        },
-        modulesInProgress: {
-          label: "Módulos em progresso",
-          detail:
-            "Conta módulos com registros salvos para o usuário conectado.",
-        },
-      },
-      habitMomentum: {
-        title: "Ritmo dos hábitos",
-        description:
-          "Mantenha os hábitos inacabados visíveis para fechar o ciclo sem precisar procurar no módulo.",
-        emptyTitle: "Nenhum hábito ainda",
-        emptyDescription:
-          "Crie seu primeiro hábito para dar ao dia um ponto de partida repetível.",
-        emptyAction: "Criar hábito",
-        doneToday: "Feito hoje",
-        pending: "Pendente",
-        habitStats: (currentStreak: number, completionsThisWeek: number) =>
-          `${currentStreak} dias de sequência · ${completionsThisWeek} conclusões nesta semana`,
+      workout: {
+        active: "exercícios em andamento",
+        latest: "exercícios no último treino",
+        today: "exercícios feitos hoje",
+        inProgress: "Treino em andamento",
+        last: (name: string | null) => (name ? `Último: ${name}` : "Último treino"),
+        ready: "Plano pronto para treinar",
+        empty: "Monte um plano",
       },
     },
     habits: {

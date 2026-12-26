@@ -51,6 +51,21 @@ export async function getFocusDashboardSnapshot(userId: string) {
   const completedSessions = data.sessions.filter((session) => session.status === "completed").length;
   const nextSession = data.sessions.find((session) => session.status === "pending") ?? null;
 
+  // Today's loop: sessions finished today over those plus the ones still due today.
+  const timeZone = await getTimeZone();
+  const today = toDateKey(new Date(), timeZone);
+  const todayDone = data.sessions.filter(
+    (session) =>
+      // Archiving a finished session keeps it done; a canceled one never counts.
+      session.status !== "canceled" &&
+      session.completedAt !== null &&
+      toDateKey(new Date(session.completedAt), timeZone) === today,
+  ).length;
+  const todayOpen = data.sessions.filter(
+    (session) =>
+      (session.status === "pending" || session.status === "in_progress") && session.dueDate === today,
+  ).length;
+
   return {
     activeSession: data.activeSession
       ? {
@@ -62,6 +77,8 @@ export async function getFocusDashboardSnapshot(userId: string) {
         }
       : null,
     completedSessions,
+    todayDone,
+    todayTotal: todayDone + todayOpen,
     nextSession: nextSession
       ? {
           dueDate: nextSession.dueDate,

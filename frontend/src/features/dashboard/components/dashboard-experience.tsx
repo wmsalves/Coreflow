@@ -24,6 +24,7 @@ const graphite = {
   "--orbit-2": "#4a6be0",
   "--orbit-3": "#4fbdb8",
   "--area-done": "#86d3cf",
+  "--area-train": "#b08ae8",
   "--area-done-text": "#0f1015",
 };
 
@@ -71,6 +72,7 @@ const paper = {
   "--orbit-2": "#3f57d8",
   "--orbit-3": "#1d9a92",
   "--area-done": "#0a7770",
+  "--area-train": "#7d4fc4",
   "--area-done-text": "#ffffff",
 };
 
