@@ -169,9 +169,10 @@ export function WorkoutLogDetail({ log }: WorkoutLogDetailProps) {
                           {exercise.name}
                         </h2>
                         <p className="mt-1 text-sm text-[var(--landing-text-muted)]">
-                          {[
+                          {[...new Set([
                             getMetaValue(exercise.bodyPart, commonCopy.notSpecified),
                             getMetaValue(exercise.target, commonCopy.notSpecified),
+                            ]),
                             getMetaValue(exercise.equipment, commonCopy.notSpecified),
                           ].join(commonCopy.slashSeparator)}
                         </p>

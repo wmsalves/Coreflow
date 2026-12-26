@@ -1280,7 +1280,7 @@ function ExerciseInspector({
                 {exercise.name}
               </h2>
               <p className="text-sm leading-6 text-[var(--landing-text-muted)]">
-                {[bodyPart, target, equipment].join(commonCopy.slashSeparator)}
+                {(target === bodyPart ? [bodyPart, equipment] : [bodyPart, target, equipment]).join(commonCopy.slashSeparator)}
               </p>
             </div>
           </div>
@@ -2122,7 +2122,7 @@ function WeightField({
 function InstructionList({ exercise }: { exercise: ExerciseDetail }) {
   return (
     <ol className="space-y-2 text-sm leading-6 text-[var(--landing-text-muted)]">
-      {exercise.instructions.slice(0, 3).map((instruction, index) => (
+      {exercise.instructions.map((instruction, index) => (
         <li className="flex gap-3" key={`${exercise.id}-instruction-${index}`}>
           <span className="font-semibold text-[var(--landing-accent)]">
             {index + 1}
