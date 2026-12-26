@@ -56,12 +56,14 @@ export async function getFocusDashboardSnapshot(userId: string) {
   const today = toDateKey(new Date(), timeZone);
   const todayDone = data.sessions.filter(
     (session) =>
-      session.status === "completed" &&
+      // Archiving a finished session keeps it done; a canceled one never counts.
+      session.status !== "canceled" &&
       session.completedAt !== null &&
       toDateKey(new Date(session.completedAt), timeZone) === today,
   ).length;
   const todayOpen = data.sessions.filter(
-    (session) => session.status !== "completed" && session.dueDate === today,
+    (session) =>
+      (session.status === "pending" || session.status === "in_progress") && session.dueDate === today,
   ).length;
 
   return {

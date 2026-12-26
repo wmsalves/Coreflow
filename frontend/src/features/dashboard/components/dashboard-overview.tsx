@@ -61,15 +61,20 @@ function getNextAction(snapshot: DashboardSnapshot, copy: Copy) {
     } as const;
   }
 
-  if (focus.nextTitle) {
-    return {
-      action: copy.actions.startFocus,
-      detail: null,
-      eyebrow: copy.next.upNext,
-      href: hrefs.focus,
-      icon: "play",
-      title: focus.nextTitle,
-    } as const;
+  const upNext = focus.nextTitle
+    ? ({
+        action: copy.actions.startFocus,
+        detail: null,
+        eyebrow: copy.next.upNext,
+        href: hrefs.focus,
+        icon: "play",
+        title: focus.nextTitle,
+      } as const)
+    : null;
+
+  // A session for a later day waits behind today's workout.
+  if (upNext && (!focus.nextDueDate || focus.nextDueDate <= snapshot.today)) {
+    return upNext;
   }
 
   if (workout.planCount > 0 && !workout.latest?.isToday) {
@@ -81,6 +86,10 @@ function getNextAction(snapshot: DashboardSnapshot, copy: Copy) {
       icon: "play",
       title: copy.next.trainTitle,
     } as const;
+  }
+
+  if (upNext) {
+    return upNext;
   }
 
   if (habits.total === 0 && focus.done === 0 && focus.todaySeconds === 0 && !workout.latest?.isToday) {
@@ -145,6 +154,16 @@ export function DashboardOverview({ snapshot }: { snapshot: DashboardSnapshot })
         ? copy.workout.ready
         : copy.workout.empty;
 
+  const focusStatus = focus.activeTitle
+    ? copy.focus.running(focus.activeTitle)
+    : focus.nextTitle
+      ? copy.focus.next(focus.nextTitle)
+      : focus.done > 0
+        ? copy.focus.doneSessions(focus.done)
+        : focusValue
+          ? copy.focus.none
+          : copy.focus.empty;
+
   const rows = [
     {
       key: "habits",
@@ -159,19 +178,21 @@ export function DashboardOverview({ snapshot }: { snapshot: DashboardSnapshot })
     {
       key: "focus",
       value: focusValue,
-      note: focus.nextTitle ? copy.focus.next(focus.nextTitle) : focusValue ? copy.focus.none : copy.focus.empty,
+      note: focusStatus,
     },
     {
       key: "workout",
       value: workoutValue,
       note: workout.active
         ? (workout.activeName ?? copy.workout.inProgress)
-        : (workout.latest?.name ?? workoutNote),
+        : workout.latest && !workout.latest.isToday
+          ? copy.workout.last(workout.latest.name)
+          : (workout.latest?.name ?? workoutNote),
     },
   ] as const;
 
   return (
-    <div className="grid gap-4 lg:min-h-[calc(100dvh-13rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] lg:items-center">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:min-h-[calc(100dvh-13rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] lg:items-center">
       <h1 className="sr-only">{copy.today}</h1>
 
       <section className="flex min-w-0 flex-col items-center gap-3 lg:order-2 lg:gap-4">
@@ -184,12 +205,12 @@ export function DashboardOverview({ snapshot }: { snapshot: DashboardSnapshot })
 
         <div className="relative aspect-square w-[min(100%,21rem,38dvh)] min-w-[15rem] lg:w-[min(100%,31rem,58dvh)]">
           <OrbitLoops loops={getLoops(snapshot)} />
-          <div className="absolute inset-0 grid place-content-center justify-items-center gap-1.5 px-[18%] text-center">
+          <div className="absolute inset-0 grid place-content-center justify-items-center gap-1.5 px-[23%] text-center">
             <p className="text-sm text-[var(--landing-text-muted)]">{next.eyebrow}</p>
-            <p className="line-clamp-3 text-2xl font-medium leading-tight tracking-[-0.02em] [overflow-wrap:anywhere] lg:text-[2rem]">
+            <p className="line-clamp-3 text-[1.35rem] font-medium leading-tight tracking-[-0.02em] [overflow-wrap:anywhere] lg:text-[1.75rem]">
               {next.title}
             </p>
-            {next.detail ? <p className="text-sm text-[var(--landing-text-muted)]">{next.detail}</p> : null}
+            {next.detail ? <p className="text-xs sm:text-sm text-[var(--landing-text-muted)]">{next.detail}</p> : null}
           </div>
         </div>
 
@@ -252,13 +273,15 @@ export function DashboardOverview({ snapshot }: { snapshot: DashboardSnapshot })
         <AreaColumn
           area="focus"
           copy={copy}
-          note={focusValue ? copy.focus.today(focus.weekSeconds) : focus.nextTitle ? null : copy.focus.empty}
+          note={focusValue ? copy.focus.today(focus.weekSeconds) : focus.activeTitle || focus.nextTitle ? null : focusStatus}
           value={focusValue}
         >
-          {focus.nextTitle ? (
+          {focus.activeTitle || focus.nextTitle ? (
             <div className="mt-3 text-sm">
-              <p className="truncate">{focus.nextTitle}</p>
-              <p className="text-[var(--landing-text-muted)]">{copy.focus.nextDue(nextDueDate)}</p>
+              <p className="truncate">{focus.activeTitle ?? focus.nextTitle}</p>
+              <p className="text-[var(--landing-text-muted)]">
+                {focus.activeTitle ? copy.focus.inProgress : copy.focus.nextDue(nextDueDate)}
+              </p>
             </div>
           ) : null}
         </AreaColumn>
