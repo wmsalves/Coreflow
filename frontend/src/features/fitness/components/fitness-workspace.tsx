@@ -244,21 +244,19 @@ export function FitnessWorkspace({
       : plans.length > 0
         ? "waiting"
         : "waiting";
-  useEffect(() => {
-    if (!activeSession) {
-      setSessionExerciseDrafts({});
-      return;
-    }
+  const [draftsSession, setDraftsSession] = useState<WorkoutSession | null>(null);
 
+  if (draftsSession !== activeSession) {
+    setDraftsSession(activeSession);
     setSessionExerciseDrafts(
       Object.fromEntries(
-        activeSession.exercises.map((exercise) => [
+        (activeSession?.exercises ?? []).map((exercise) => [
           exercise.id,
           toSessionExerciseDraft(exercise),
         ]),
       ),
     );
-  }, [activeSession]);
+  }
 
   useEffect(() => {
     return () => {
