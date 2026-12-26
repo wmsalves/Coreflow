@@ -67,7 +67,7 @@ export async function signUpAction(formData: FormData) {
     redirect(
       buildRedirectUrl("/login", {
         event: "signup_completed",
-        message: "Account created. Confirm your email in Supabase, then sign in.",
+        message: "Account created. Confirm your email, then sign in.",
       }),
     );
   }

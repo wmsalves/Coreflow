@@ -19,13 +19,13 @@ type AuthShellProps = {
 const proofPoints = {
   en: [
     "Habits, focus, and training in one operating rhythm.",
-    "A calmer dashboard for daily execution and review.",
-    "Protected access with Supabase auth underneath.",
+    "A calmer dashboard for the day.",
+    "Sign in with your email and password.",
   ],
   "pt-BR": [
     "Hábitos, foco e treino em um único ritmo operacional.",
-    "Um dashboard mais calmo para execução e revisão diária.",
-    "Acesso protegido com Supabase Auth por baixo.",
+    "Um dashboard mais calmo para o dia a dia.",
+    "Entre com seu e-mail e senha.",
   ],
 } as const;
 
