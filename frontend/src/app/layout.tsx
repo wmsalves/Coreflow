@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import { Lexend } from "next/font/google";
 import { PlausibleScript } from "@/components/analytics/plausible-script";
 import { PwaRegister } from "@/components/pwa/pwa-register";
 import "./globals.css";
+
+const lexend = Lexend({ subsets: ["latin"], variable: "--font-lexend" });
 
 function withProtocol(url: string) {
   return /^https?:\/\//.test(url) ? url : `https://${url}`;
@@ -112,7 +115,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full">
+    <html lang="en" className={`h-full ${lexend.variable}`}>
       <head>
         <meta content={logoUrl} property="og:logo" />
         <link href="/manifest.webmanifest" rel="manifest" />
