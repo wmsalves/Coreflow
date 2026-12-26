@@ -22,6 +22,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Disclosure } from "@/components/ui/disclosure";
 import { Input } from "@/components/ui/input";
 import { MobileSheet } from "@/components/ui/mobile-sheet";
+import { NumberInput } from "@/components/ui/number-input";
 import { StatusNotice } from "@/components/ui/status-notice";
 import { dashboardCopy } from "@/features/dashboard/content/dashboard-copy";
 import {
@@ -119,6 +120,34 @@ function parseWeightDraft(value: string) {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
+function applyDraft(
+  exercise: WorkoutSession["exercises"][number],
+  draft: SessionExerciseDraft,
+): WorkoutSession["exercises"][number] {
+  return {
+    ...exercise,
+    reps: draft.reps,
+    restSeconds: draft.restSeconds,
+    sets: draft.sets,
+    weight: parseWeightDraft(draft.weight),
+  };
+}
+
+// True while the typed text still means the saved value, such as "12," for 12.
+function draftMatches(
+  draft: SessionExerciseDraft,
+  exercise: WorkoutSession["exercises"][number],
+) {
+  const saved = toSessionExerciseDraft(exercise);
+
+  return (
+    draft.reps === saved.reps &&
+    draft.restSeconds === saved.restSeconds &&
+    draft.sets === saved.sets &&
+    parseWeightDraft(draft.weight) === exercise.weight
+  );
+}
+
 type FitnessWorkspaceProps = {
   initialActiveSession: WorkoutSession | null;
   initialExercises: ExerciseSummary[];
@@ -175,6 +204,19 @@ export function FitnessWorkspace({
   const rollbackSnapshotRef = useRef<
     Record<string, WorkoutSession["exercises"][number]>
   >({});
+
+  const pendingDraftsRef = useRef<Record<string, SessionExerciseDraft>>({});
+
+  // Edits not saved yet win over whatever the server just returned.
+  function withPendingDrafts(session: WorkoutSession): WorkoutSession {
+    return {
+      ...session,
+      exercises: session.exercises.map((exercise) => {
+        const draft = pendingDraftsRef.current[exercise.id];
+        return draft ? applyDraft(exercise, draft) : exercise;
+      }),
+    };
+  }
 
   const activePlanExercises = useMemo(
     () => activePlan?.exercises ?? [],
@@ -248,12 +290,18 @@ export function FitnessWorkspace({
 
   if (draftsSession !== activeSession) {
     setDraftsSession(activeSession);
-    setSessionExerciseDrafts(
+    setSessionExerciseDrafts((current) =>
       Object.fromEntries(
-        (activeSession?.exercises ?? []).map((exercise) => [
-          exercise.id,
-          toSessionExerciseDraft(exercise),
-        ]),
+        (activeSession?.exercises ?? []).map((exercise) => {
+          const draft = current[exercise.id];
+
+          return [
+            exercise.id,
+            draft && draftMatches(draft, exercise)
+              ? draft
+              : toSessionExerciseDraft(exercise),
+          ];
+        }),
       ),
     );
   }
@@ -267,6 +315,16 @@ export function FitnessWorkspace({
   function clearSessionEditTimers() {
     Object.values(editTimersRef.current).forEach((timer) => clearTimeout(timer));
     editTimersRef.current = {};
+  }
+
+  async function flushPendingDrafts(sessionId: string) {
+    for (const [exerciseId, draft] of Object.entries(pendingDraftsRef.current)) {
+      if (!(await persistSessionExerciseDraft(sessionId, exerciseId, draft))) {
+        return false;
+      }
+    }
+
+    return true;
   }
 
   async function handleSearch(event: FormEvent<HTMLFormElement>) {
@@ -546,7 +604,7 @@ export function FitnessWorkspace({
         sessionExerciseId,
         sessionId: activeSession.id,
       });
-      setActiveSession(session);
+      setActiveSession(withPendingDrafts(session));
       setNotice({
         kind: "success",
         text: nextCompleted
@@ -559,7 +617,23 @@ export function FitnessWorkspace({
         module: "fitness",
         route: "/dashboard/fitness",
       });
-      setActiveSession(previousSession);
+      setActiveSession((current) =>
+        current
+          ? {
+              ...current,
+              exercises: current.exercises.map((exercise) =>
+                exercise.id === sessionExerciseId
+                  ? {
+                      ...exercise,
+                      completed: currentExercise.completed,
+                      completedAt: currentExercise.completedAt,
+                    }
+                  : exercise,
+              ),
+              updatedAt: previousSession.updatedAt,
+            }
+          : current,
+      );
       setNotice({
         kind: "error",
         text: getErrorMessage(error, copy.fallbackError),
@@ -591,9 +665,22 @@ export function FitnessWorkspace({
         sets: draft.sets,
         weight: parseWeightDraft(draft.weight),
       });
-      delete rollbackSnapshotRef.current[sessionExerciseId];
-      setActiveSession(session);
+      if (pendingDraftsRef.current[sessionExerciseId] === draft) {
+        delete pendingDraftsRef.current[sessionExerciseId];
+        delete rollbackSnapshotRef.current[sessionExerciseId];
+      } else {
+        const savedExercise = session.exercises.find(
+          (exercise) => exercise.id === sessionExerciseId,
+        );
+
+        if (savedExercise) {
+          rollbackSnapshotRef.current[sessionExerciseId] = savedExercise;
+        }
+      }
+
+      setActiveSession(withPendingDrafts(session));
       setNotice({ kind: "success", text: copy.session.exerciseUpdated });
+      return true;
     } catch (error) {
       captureClientError(error, {
         action: "update_workout_session_exercise_details",
@@ -602,13 +689,26 @@ export function FitnessWorkspace({
       });
       const rollbackExercise = rollbackSnapshotRef.current[sessionExerciseId];
 
-      if (rollbackExercise) {
+      // A newer edit is already queued, so it must not be rolled back.
+      const isLatest = pendingDraftsRef.current[sessionExerciseId] === draft;
+
+      if (isLatest) {
+        delete pendingDraftsRef.current[sessionExerciseId];
+      }
+
+      if (rollbackExercise && isLatest) {
         setActiveSession((current) =>
           current
             ? {
                 ...current,
                 exercises: current.exercises.map((exercise) =>
-                  exercise.id === sessionExerciseId ? rollbackExercise : exercise,
+                  exercise.id === sessionExerciseId
+                    ? {
+                        ...rollbackExercise,
+                        completed: exercise.completed,
+                        completedAt: exercise.completedAt,
+                      }
+                    : exercise,
                 ),
               }
             : current,
@@ -623,6 +723,7 @@ export function FitnessWorkspace({
         kind: "error",
         text: getErrorMessage(error, copy.fallbackError),
       });
+      return false;
     } finally {
       setSavingSessionExerciseIds((current) =>
         current.filter((id) => id !== sessionExerciseId),
@@ -654,6 +755,8 @@ export function FitnessWorkspace({
       ...(sessionExerciseDrafts[sessionExerciseId] ?? toSessionExerciseDraft(currentExercise)),
       [field]: value,
     } as SessionExerciseDraft;
+
+    pendingDraftsRef.current[sessionExerciseId] = nextDraft;
 
     setSessionExerciseDrafts((current) => ({
       ...current,
@@ -717,6 +820,11 @@ export function FitnessWorkspace({
     clearSessionEditTimers();
 
     try {
+      // Save what is still on screen before the session closes.
+      if (!(await flushPendingDrafts(activeSession.id))) {
+        return;
+      }
+
       const workoutLog = await finishWorkoutSessionAction(activeSession.id);
       const completedExercises = workoutLog.exercises.filter((exercise) => exercise.completed).length;
       setLogs((currentLogs) => [workoutLog, ...currentLogs]);
@@ -757,6 +865,7 @@ export function FitnessWorkspace({
 
     try {
       await cancelWorkoutSessionAction(activeSession.id);
+      pendingDraftsRef.current = {};
       setActiveSession(null);
       setNotice({ kind: "success", text: copy.session.cancelled });
     } catch (error) {
@@ -765,6 +874,7 @@ export function FitnessWorkspace({
         module: "fitness",
         route: "/dashboard/fitness",
       });
+      await flushPendingDrafts(activeSession.id);
       setNotice({
         kind: "error",
         text: getErrorMessage(error, copy.fallbackError),
@@ -1591,7 +1701,10 @@ function WorkoutBuilder({
                             </div>
                           </div>
                         </div>
-                        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                        <fieldset
+                          className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2"
+                          disabled={mutationPending}
+                        >
                           <NumberField
                             label={copy.builder.sets}
                             min={1}
@@ -1630,7 +1743,7 @@ function WorkoutBuilder({
                               formatWeightDraft(item.weight)
                             }
                           />
-                        </div>
+                        </fieldset>
                         {savingSessionExerciseIds.includes(item.id) ? (
                           <p className="mt-3 text-xs font-medium text-[var(--landing-text-muted)]">
                             {copy.session.savingExercise}
@@ -1950,14 +2063,7 @@ function NumberField({
   return (
     <label className="block space-y-2 text-sm font-medium">
       <span>{label}</span>
-      <Input
-        min={min}
-        onChange={(event) =>
-          onChange(Math.max(min, Number(event.target.value) || min))
-        }
-        type="number"
-        value={value}
-      />
+      <NumberInput min={min} onValueChange={onChange} value={value} />
     </label>
   );
 }
@@ -1976,7 +2082,12 @@ function WeightField({
       <span>{label}</span>
       <Input
         inputMode="decimal"
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(event) => {
+          // Digits with one optional decimal separator, so "12kg" never looks saved.
+          if (/^\d*([.,]\d*)?$/.test(event.target.value)) {
+            onChange(event.target.value);
+          }
+        }}
         placeholder="0"
         type="text"
         value={value}

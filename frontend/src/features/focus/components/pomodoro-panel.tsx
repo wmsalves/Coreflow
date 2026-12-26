@@ -8,9 +8,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { NumberInput } from "@/components/ui/number-input";
 import type { FocusCopy } from "@/features/focus/content/focus-copy";
-import { formatTimer, usePomodoro } from "@/features/focus/hooks/use-pomodoro";
+import { formatTimer, pomodoroSettingLimits, usePomodoro } from "@/features/focus/hooks/use-pomodoro";
 import type {
   PomodoroSettings,
   StudySession,
@@ -244,13 +244,11 @@ export function PomodoroPanel({
           {settingKeys.map((key) => (
             <label className="block space-y-2 text-sm font-medium" key={key}>
               <span>{copy.pomodoro.settings[key]}</span>
-              <Input
+              <NumberInput
                 disabled={timer.isRunning}
-                min={key === "cycles" ? 1 : 1}
-                onChange={(event) =>
-                  timer.updateSettings({ [key]: Number(event.target.value) })
-                }
-                type="number"
+                max={pomodoroSettingLimits[key].max}
+                min={pomodoroSettingLimits[key].min}
+                onValueChange={(value) => timer.updateSettings({ [key]: value })}
                 value={timer.settings[key]}
               />
             </label>
