@@ -1,0 +1,1453 @@
+[
+ {
+  "id": "barbell-bench-press",
+  "internalId": 900001,
+  "name": "Supino reto com barra",
+  "aliases": [
+   "Barbell Bench Press",
+   "Bench Press"
+  ],
+  "bodyPart": "Peito",
+  "target": "Peito",
+  "equipment": "Barra, Banco",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Deltoide anterior",
+   "Tríceps"
+  ],
+  "instructions": [
+   "Deite no banco com os pés apoiados e segure a barra um pouco além da largura dos ombros.",
+   "Encaixe as escápulas no banco, firme o tronco e tire a barra do suporte sobre os ombros.",
+   "Desça a barra com controle até o meio do peito, cotovelos a cerca de 45 graus do tronco.",
+   "Empurre a barra para cima até estender os braços."
+  ]
+ },
+ {
+  "id": "barbell-incline-bench-press",
+  "internalId": 900002,
+  "name": "Supino inclinado com barra",
+  "aliases": [
+   "Barbell Incline Bench Press",
+   "Incline Bench Press"
+  ],
+  "bodyPart": "Peito",
+  "target": "Peito",
+  "equipment": "Banco inclinável, Barra",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Deltoide anterior",
+   "Tríceps"
+  ],
+  "instructions": [
+   "Ajuste o banco em inclinação moderada e segure a barra um pouco além da largura dos ombros.",
+   "Encaixe as escápulas no encosto e leve a barra para cima dos ombros.",
+   "Desça com controle até a parte alta do peito, punhos alinhados sobre os cotovelos.",
+   "Empurre a barra para cima até estender os braços."
+  ]
+ },
+ {
+  "id": "dumbbell-bench-press",
+  "internalId": 900003,
+  "name": "Supino reto com halteres",
+  "aliases": [
+   "Dumbbell Bench Press",
+   "Dumbbell Chest Press"
+  ],
+  "bodyPart": "Peito",
+  "target": "Peito",
+  "equipment": "Banco, Halteres",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Deltoide anterior",
+   "Tríceps"
+  ],
+  "instructions": [
+   "Deite no banco reto com os pés no chão.",
+   "Segure os halteres acima dos ombros, palmas para a frente e escápulas para trás.",
+   "Desça os halteres ao lado do peito, cotovelos levemente afastados das costelas.",
+   "Empurre até estender os braços."
+  ]
+ },
+ {
+  "id": "dumbbell-incline-bench-press",
+  "internalId": 900004,
+  "name": "Supino inclinado com halteres",
+  "aliases": [
+   "Dumbbell Incline Bench Press"
+  ],
+  "bodyPart": "Peito",
+  "target": "Peito",
+  "equipment": "Banco inclinável, Halteres",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Deltoide anterior",
+   "Tríceps"
+  ],
+  "instructions": [
+   "Ajuste o banco em inclinação moderada e apoie os pés no chão.",
+   "Segure um halter de cada lado do peito, antebraços na vertical.",
+   "Empurre os halteres até estender os braços acima dos ombros.",
+   "Desça devagar até a parte alta do peito."
+  ]
+ },
+ {
+  "id": "dumbbell-fly",
+  "internalId": 900005,
+  "name": "Crucifixo com halteres",
+  "aliases": [
+   "Dumbbell Fly",
+   "Dumbbell Chest Fly"
+  ],
+  "bodyPart": "Peito",
+  "target": "Peito",
+  "equipment": "Banco, Halteres",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Deltoide anterior"
+  ],
+  "instructions": [
+   "Deite no banco com os pés apoiados.",
+   "Segure os halteres acima do peito, palmas frente a frente e cotovelos levemente flexionados.",
+   "Abra os braços em arco até a altura do tronco.",
+   "Feche os braços pelo mesmo caminho."
+  ]
+ },
+ {
+  "id": "machine-chest-press",
+  "internalId": 900006,
+  "name": "Supino na máquina",
+  "aliases": [
+   "Machine Chest Press",
+   "Seated Chest Press Machine",
+   "Chest Press Machine"
+  ],
+  "bodyPart": "Peito",
+  "target": "Peito",
+  "equipment": "Máquina",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Deltoide anterior",
+   "Tríceps"
+  ],
+  "instructions": [
+   "Ajuste o banco para as pegadas ficarem na altura do meio do peito.",
+   "Apoie as costas e segure as pegadas com os punhos retos.",
+   "Empurre para a frente sem travar os cotovelos com força.",
+   "Volte devagar até sentir o peito alongar."
+  ]
+ },
+ {
+  "id": "cable-standing-chest-fly",
+  "internalId": 900007,
+  "name": "Crucifixo na polia em pé",
+  "aliases": [
+   "Cable Standing Chest Fly",
+   "Cable Crossover"
+  ],
+  "bodyPart": "Peito",
+  "target": "Peito",
+  "equipment": "Polia",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Deltoide anterior"
+  ],
+  "instructions": [
+   "Fique entre as duas polias, um pé à frente, com um puxador em cada mão.",
+   "Firme o abdômen e abra os braços com os cotovelos levemente flexionados.",
+   "Leve as mãos em arco até se encontrarem à frente do peito.",
+   "Volte com controle até os cotovelos alinharem com o tronco."
+  ]
+ },
+ {
+  "id": "push-up",
+  "internalId": 900008,
+  "name": "Flexão de braços",
+  "aliases": [
+   "Push-Up",
+   "Press-Up",
+   "Standard Push-Up"
+  ],
+  "bodyPart": "Peito",
+  "target": "Peito",
+  "equipment": "Peso do corpo",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Deltoide anterior",
+   "Tríceps"
+  ],
+  "instructions": [
+   "Fique em prancha alta, mãos um pouco além da largura dos ombros.",
+   "Firme abdômen e glúteos para manter o corpo reto.",
+   "Flexione os cotovelos e desça o peito até perto do chão.",
+   "Empurre o chão até voltar à posição inicial."
+  ]
+ },
+ {
+  "id": "chest-dip",
+  "internalId": 900009,
+  "name": "Mergulho nas paralelas para peito",
+  "aliases": [
+   "Chest Dip"
+  ],
+  "bodyPart": "Peito",
+  "target": "Peito",
+  "equipment": "Paralelas",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Deltoide anterior",
+   "Tríceps"
+  ],
+  "instructions": [
+   "Segure as barras e sustente o corpo com os braços estendidos.",
+   "Incline o tronco um pouco à frente e dobre os joelhos.",
+   "Flexione os cotovelos até sentir o peito alongar.",
+   "Empurre as barras até estender os braços."
+  ]
+ },
+ {
+  "id": "lat-pulldown",
+  "internalId": 900010,
+  "name": "Puxada alta",
+  "aliases": [
+   "Lat Pulldown",
+   "Cable Lat Pulldown"
+  ],
+  "bodyPart": "Costas",
+  "target": "Dorsais",
+  "equipment": "Polia",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Bíceps",
+   "Antebraços",
+   "Parte alta das costas"
+  ],
+  "instructions": [
+   "Ajuste o apoio das coxas e segure a barra um pouco além da largura dos ombros.",
+   "Sente-se ereto, braços estendidos acima da cabeça.",
+   "Puxe a barra até a parte alta do peito, levando os cotovelos para baixo.",
+   "Volte devagar até estender os braços."
+  ]
+ },
+ {
+  "id": "pull-up",
+  "internalId": 900011,
+  "name": "Barra fixa pronada",
+  "aliases": [
+   "Pull-Up",
+   "Overhand Pull-Up",
+   "Bodyweight Pull-Up"
+  ],
+  "bodyPart": "Costas",
+  "target": "Dorsais",
+  "equipment": "Barra fixa",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Bíceps",
+   "Antebraços",
+   "Parte alta das costas"
+  ],
+  "instructions": [
+   "Segure a barra com as palmas para a frente e fique com os braços estendidos.",
+   "Puxe os ombros levemente para baixo e firme o abdômen.",
+   "Suba até o queixo passar da barra.",
+   "Desça devagar até estender os braços."
+  ]
+ },
+ {
+  "id": "chin-up",
+  "internalId": 900012,
+  "name": "Barra fixa supinada",
+  "aliases": [
+   "Chin-Up",
+   "Underhand Pull-Up"
+  ],
+  "bodyPart": "Costas",
+  "target": "Dorsais",
+  "equipment": "Barra fixa",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Antebraços",
+   "Parte alta das costas"
+  ],
+  "instructions": [
+   "Segure a barra com as palmas voltadas para você, na largura dos ombros.",
+   "Puxe os ombros para baixo e firme o abdômen.",
+   "Leve os cotovelos às costelas até o queixo passar da barra.",
+   "Desça com controle até estender os braços."
+  ]
+ },
+ {
+  "id": "barbell-bent-over-row",
+  "internalId": 900013,
+  "name": "Remada curvada com barra",
+  "aliases": [
+   "Barbell Bent-Over Row",
+   "Barbell Row"
+  ],
+  "bodyPart": "Costas",
+  "target": "Dorsais, Parte alta das costas",
+  "equipment": "Barra",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Bíceps",
+   "Lombar",
+   "Deltoide posterior"
+  ],
+  "instructions": [
+   "Segure a barra e incline o tronco a partir do quadril, joelhos levemente flexionados.",
+   "Mantenha as costas retas, a barra abaixo dos ombros.",
+   "Puxe a barra em direção às costelas, unindo as escápulas.",
+   "Desça devagar sem mudar a posição do tronco."
+  ]
+ },
+ {
+  "id": "dumbbell-bent-over-row",
+  "internalId": 900014,
+  "name": "Remada curvada com halteres",
+  "aliases": [
+   "Dumbbell Bent-Over Row"
+  ],
+  "bodyPart": "Costas",
+  "target": "Dorsais, Parte alta das costas",
+  "equipment": "Halteres",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Bíceps",
+   "Antebraços",
+   "Lombar",
+   "Deltoide posterior"
+  ],
+  "instructions": [
+   "Segure um halter em cada mão, pés na largura do quadril.",
+   "Flexione os joelhos e incline o tronco com as costas retas.",
+   "Puxe os cotovelos em direção ao quadril.",
+   "Una as escápulas por um instante e desça com controle."
+  ]
+ },
+ {
+  "id": "cable-seated-row",
+  "internalId": 900015,
+  "name": "Remada baixa na polia",
+  "aliases": [
+   "Cable Seated Row"
+  ],
+  "bodyPart": "Costas",
+  "target": "Dorsais, Parte alta das costas",
+  "equipment": "Polia",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Bíceps",
+   "Deltoide posterior"
+  ],
+  "instructions": [
+   "Sente-se ereto, joelhos levemente flexionados e pés apoiados.",
+   "Segure o puxador com as duas mãos.",
+   "Puxe em direção às costelas, cotovelos junto ao tronco.",
+   "Una as escápulas e estenda os braços com controle."
+  ]
+ },
+ {
+  "id": "machine-t-bar-row",
+  "internalId": 900016,
+  "name": "Remada cavalinho na máquina",
+  "aliases": [
+   "Machine T-Bar Row",
+   "Chest-Supported T-Bar Row",
+   "Lever T-Bar Row"
+  ],
+  "bodyPart": "Costas",
+  "target": "Dorsais, Parte alta das costas",
+  "equipment": "Máquina",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Bíceps",
+   "Deltoide posterior"
+  ],
+  "instructions": [
+   "Apoie o peito no encosto, pés firmes, e segure as pegadas.",
+   "Tire a carga do apoio com os braços estendidos.",
+   "Puxe em direção ao peito, unindo as escápulas.",
+   "Desça com controle e devolva a carga ao apoio ao terminar."
+  ]
+ },
+ {
+  "id": "cable-straight-arm-pulldown",
+  "internalId": 900017,
+  "name": "Pulldown com braços estendidos",
+  "aliases": [
+   "Cable Straight-Arm Pulldown"
+  ],
+  "bodyPart": "Costas",
+  "target": "Dorsais",
+  "equipment": "Polia",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Peito",
+   "Tríceps"
+  ],
+  "instructions": [
+   "Fique de frente para a polia alta e segure a barra acima dos ombros.",
+   "Dê um passo atrás e incline levemente o tronco.",
+   "Leve a barra em arco até as coxas, cotovelos quase estendidos.",
+   "Contraia as costas e volte com controle."
+  ]
+ },
+ {
+  "id": "barbell-deadlift",
+  "internalId": 900018,
+  "name": "Levantamento terra",
+  "aliases": [
+   "Barbell Deadlift",
+   "Conventional Deadlift",
+   "Deadlift"
+  ],
+  "bodyPart": "Pernas",
+  "target": "Glúteos, Posteriores de coxa",
+  "equipment": "Barra",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Antebraços",
+   "Lombar",
+   "Quadríceps",
+   "Trapézio"
+  ],
+  "instructions": [
+   "Pés na largura do quadril, barra sobre o meio dos pés; flexione quadril e joelhos para segurá-la.",
+   "Eleve um pouco o peito e firme abdômen e costas.",
+   "Empurre o chão e estenda quadril e joelhos juntos até ficar em pé.",
+   "Desça levando o quadril para trás e dobre os joelhos depois que a barra passar por eles."
+  ]
+ },
+ {
+  "id": "machine-back-extension",
+  "internalId": 900019,
+  "name": "Extensão lombar na máquina",
+  "aliases": [
+   "Machine Back Extension",
+   "Seated Back Extension Machine",
+   "Lever Back Extension"
+  ],
+  "bodyPart": "Costas",
+  "target": "Lombar",
+  "equipment": "Máquina",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Glúteos",
+   "Posteriores de coxa"
+  ],
+  "instructions": [
+   "Sente-se com os pés apoiados e a almofada na parte alta das costas.",
+   "Segure as pegadas ou cruze os braços.",
+   "Empurre a almofada para trás até o tronco ficar alinhado.",
+   "Volte devagar sem deixar as placas baterem."
+  ]
+ },
+ {
+  "id": "barbell-overhead-press",
+  "internalId": 900020,
+  "name": "Desenvolvimento com barra",
+  "aliases": [
+   "Barbell Overhead Press",
+   "Strict Press",
+   "Military Press",
+   "OHP"
+  ],
+  "bodyPart": "Ombros",
+  "target": "Deltoide anterior, Deltoide lateral",
+  "equipment": "Barra",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Trapézio",
+   "Tríceps"
+  ],
+  "instructions": [
+   "Em pé, apoie a barra na frente dos ombros, antebraços na vertical.",
+   "Firme glúteos e abdômen e recue um pouco o queixo.",
+   "Empurre a barra acima da cabeça até estender os braços.",
+   "Desça com controle até os ombros."
+  ]
+ },
+ {
+  "id": "dumbbell-shoulder-press",
+  "internalId": 900021,
+  "name": "Desenvolvimento com halteres",
+  "aliases": [
+   "Dumbbell Shoulder Press",
+   "Dumbbell Overhead Press"
+  ],
+  "bodyPart": "Ombros",
+  "target": "Deltoide anterior, Deltoide lateral",
+  "equipment": "Halteres",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Trapézio",
+   "Tríceps"
+  ],
+  "instructions": [
+   "Em pé, segure um halter ao lado de cada ombro, palmas para a frente.",
+   "Firme abdômen e glúteos.",
+   "Estenda os braços acima da cabeça.",
+   "Desça com controle até a altura dos ombros."
+  ]
+ },
+ {
+  "id": "dumbbell-arnold-press",
+  "internalId": 900022,
+  "name": "Desenvolvimento Arnold",
+  "aliases": [
+   "Dumbbell Arnold Press",
+   "Arnold Press"
+  ],
+  "bodyPart": "Ombros",
+  "target": "Deltoide anterior, Deltoide lateral",
+  "equipment": "Banco, Halteres",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Trapézio",
+   "Tríceps"
+  ],
+  "instructions": [
+   "Sentado, segure os halteres à frente dos ombros, palmas voltadas para você.",
+   "Firme o abdômen.",
+   "Gire as palmas para a frente enquanto empurra os halteres acima da cabeça.",
+   "Desça girando as palmas de volta."
+  ]
+ },
+ {
+  "id": "dumbbell-lateral-raise",
+  "internalId": 900023,
+  "name": "Elevação lateral",
+  "aliases": [
+   "Dumbbell Lateral Raise"
+  ],
+  "bodyPart": "Ombros",
+  "target": "Deltoide lateral",
+  "equipment": "Halteres",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Deltoide anterior",
+   "Trapézio"
+  ],
+  "instructions": [
+   "Em pé, halteres ao lado das coxas e cotovelos levemente flexionados.",
+   "Eleve os braços para os lados até perto da altura dos ombros.",
+   "Desça pelo mesmo caminho."
+  ]
+ },
+ {
+  "id": "dumbbell-front-raise",
+  "internalId": 900024,
+  "name": "Elevação frontal",
+  "aliases": [
+   "Dumbbell Front Raise"
+  ],
+  "bodyPart": "Ombros",
+  "target": "Deltoide anterior",
+  "equipment": "Halteres",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Peito"
+  ],
+  "instructions": [
+   "Em pé, halteres à frente das coxas.",
+   "Eleve os braços à frente até a altura dos ombros.",
+   "Desça devagar até as coxas."
+  ]
+ },
+ {
+  "id": "dumbbell-reverse-fly",
+  "internalId": 900025,
+  "name": "Crucifixo inverso com halteres",
+  "aliases": [
+   "Dumbbell Reverse Fly",
+   "Dumbbell Rear Delt Fly"
+  ],
+  "bodyPart": "Ombros",
+  "target": "Deltoide posterior",
+  "equipment": "Halteres",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Trapézio",
+   "Parte alta das costas"
+  ],
+  "instructions": [
+   "Segure os halteres com as palmas frente a frente.",
+   "Flexione os joelhos e incline o tronco com as costas retas.",
+   "Abra os braços para os lados até alinharem com as costas.",
+   "Pause e desça com controle."
+  ]
+ },
+ {
+  "id": "cable-face-pull",
+  "internalId": 900026,
+  "name": "Face pull na polia",
+  "aliases": [
+   "Cable Face Pull"
+  ],
+  "bodyPart": "Ombros",
+  "target": "Deltoide posterior, Manguito rotador, Parte alta das costas",
+  "equipment": "Polia",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Bíceps",
+   "Trapézio"
+  ],
+  "instructions": [
+   "Prenda a corda na altura dos olhos e segure uma ponta em cada mão.",
+   "Dê um passo atrás com os braços estendidos.",
+   "Puxe em direção ao rosto, abrindo os cotovelos.",
+   "Pause e volte com controle."
+  ]
+ },
+ {
+  "id": "barbell-shrug",
+  "internalId": 900027,
+  "name": "Encolhimento com barra",
+  "aliases": [
+   "Barbell Shrug"
+  ],
+  "bodyPart": "Ombros",
+  "target": "Trapézio",
+  "equipment": "Barra",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Antebraços"
+  ],
+  "instructions": [
+   "Em pé, segure a barra à frente das coxas com os braços estendidos.",
+   "Eleve os ombros em direção às orelhas, pescoço alongado.",
+   "Desça os ombros devagar."
+  ]
+ },
+ {
+  "id": "barbell-curl",
+  "internalId": 900028,
+  "name": "Rosca direta com barra",
+  "aliases": [
+   "Barbell Curl",
+   "Straight-Bar Curl"
+  ],
+  "bodyPart": "Braços",
+  "target": "Bíceps",
+  "equipment": "Barra",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Antebraços"
+  ],
+  "instructions": [
+   "Em pé, segure a barra na largura dos ombros, palmas para a frente.",
+   "Mantenha os cotovelos junto ao corpo e firme o abdômen.",
+   "Suba a barra flexionando só os cotovelos.",
+   "Desça devagar até estender os braços."
+  ]
+ },
+ {
+  "id": "dumbbell-curl",
+  "internalId": 900029,
+  "name": "Rosca direta com halteres",
+  "aliases": [
+   "Dumbbell Curl",
+   "Dumbbell Biceps Curl"
+  ],
+  "bodyPart": "Braços",
+  "target": "Bíceps",
+  "equipment": "Halteres",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Antebraços"
+  ],
+  "instructions": [
+   "Em pé, um halter em cada mão, palmas para a frente.",
+   "Flexione os cotovelos até os halteres chegarem perto dos ombros.",
+   "Desça devagar até as coxas."
+  ]
+ },
+ {
+  "id": "dumbbell-hammer-curl",
+  "internalId": 900030,
+  "name": "Rosca martelo",
+  "aliases": [
+   "Dumbbell Hammer Curl"
+  ],
+  "bodyPart": "Braços",
+  "target": "Bíceps, Antebraços",
+  "equipment": "Halteres",
+  "category": "Força",
+  "secondaryMuscles": [],
+  "instructions": [
+   "Em pé, halteres ao lado do corpo, polegares para a frente.",
+   "Suba os halteres mantendo as palmas frente a frente.",
+   "Desça até estender os cotovelos."
+  ]
+ },
+ {
+  "id": "dumbbell-preacher-curl",
+  "internalId": 900031,
+  "name": "Rosca Scott com halteres",
+  "aliases": [
+   "Dumbbell Preacher Curl"
+  ],
+  "bodyPart": "Braços",
+  "target": "Bíceps",
+  "equipment": "Halteres, Banco Scott",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Antebraços"
+  ],
+  "instructions": [
+   "Sente-se no banco Scott com a parte de trás dos braços no apoio.",
+   "Suba os halteres sem tirar os cotovelos do apoio.",
+   "Desça até os cotovelos ficarem quase estendidos."
+  ]
+ },
+ {
+  "id": "cable-curl",
+  "internalId": 900032,
+  "name": "Rosca na polia baixa",
+  "aliases": [
+   "Cable Curl"
+  ],
+  "bodyPart": "Braços",
+  "target": "Bíceps",
+  "equipment": "Polia",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Antebraços"
+  ],
+  "instructions": [
+   "De frente para a polia baixa, segure a barra com as palmas para cima.",
+   "Flexione os cotovelos até a barra chegar perto dos ombros.",
+   "Volte devagar até as coxas."
+  ]
+ },
+ {
+  "id": "cable-triceps-pushdown",
+  "internalId": 900033,
+  "name": "Tríceps na polia com barra",
+  "aliases": [
+   "Cable Triceps Pushdown",
+   "Cable Pressdown"
+  ],
+  "bodyPart": "Braços",
+  "target": "Tríceps",
+  "equipment": "Polia",
+  "category": "Força",
+  "secondaryMuscles": [],
+  "instructions": [
+   "De frente para a polia alta, segure a barra com os cotovelos junto às costelas.",
+   "Estenda os cotovelos até a barra chegar às coxas.",
+   "Volte até os antebraços ficarem quase na horizontal."
+  ]
+ },
+ {
+  "id": "cable-rope-triceps-pushdown",
+  "internalId": 900034,
+  "name": "Tríceps na polia com corda",
+  "aliases": [
+   "Cable Rope Triceps Pushdown"
+  ],
+  "bodyPart": "Braços",
+  "target": "Tríceps",
+  "equipment": "Polia",
+  "category": "Força",
+  "secondaryMuscles": [],
+  "instructions": [
+   "De frente para a polia alta, segure uma ponta da corda em cada mão.",
+   "Estenda os cotovelos, separando as pontas ao lado das coxas.",
+   "Volte com controle."
+  ]
+ },
+ {
+  "id": "barbell-lying-triceps-extension",
+  "internalId": 900035,
+  "name": "Tríceps testa",
+  "aliases": [
+   "Barbell Lying Triceps Extension",
+   "Skull Crusher"
+  ],
+  "bodyPart": "Braços",
+  "target": "Tríceps",
+  "equipment": "Barra, Banco",
+  "category": "Força",
+  "secondaryMuscles": [],
+  "instructions": [
+   "Deite no banco e segure a barra acima dos ombros.",
+   "Mantenha os braços parados e as escápulas firmes no banco.",
+   "Flexione os cotovelos, levando a barra em direção à testa.",
+   "Estenda os cotovelos de volta."
+  ]
+ },
+ {
+  "id": "dumbbell-overhead-triceps-extension",
+  "internalId": 900036,
+  "name": "Tríceps francês com halter",
+  "aliases": [
+   "Dumbbell Overhead Triceps Extension"
+  ],
+  "bodyPart": "Braços",
+  "target": "Tríceps",
+  "equipment": "Halteres",
+  "category": "Força",
+  "secondaryMuscles": [],
+  "instructions": [
+   "Em pé, segure um halter pela ponta com as duas mãos.",
+   "Leve o halter acima da cabeça, abdômen firme.",
+   "Flexione os cotovelos, descendo o halter atrás da cabeça.",
+   "Estenda os cotovelos."
+  ]
+ },
+ {
+  "id": "triceps-dip",
+  "internalId": 900037,
+  "name": "Mergulho nas paralelas para tríceps",
+  "aliases": [
+   "Triceps Dip",
+   "Parallel Bar Dip",
+   "Vertical Dip"
+  ],
+  "bodyPart": "Braços",
+  "target": "Tríceps",
+  "equipment": "Paralelas",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Peito",
+   "Deltoide anterior"
+  ],
+  "instructions": [
+   "Segure as barras e sustente o corpo com o tronco ereto.",
+   "Mantenha os ombros longe das orelhas.",
+   "Flexione os cotovelos, junto ao corpo, até os braços ficarem quase paralelos ao chão.",
+   "Empurre até estender os braços."
+  ]
+ },
+ {
+  "id": "barbell-back-squat",
+  "internalId": 900038,
+  "name": "Agachamento livre com barra",
+  "aliases": [
+   "Barbell Back Squat",
+   "Back Squat",
+   "Barbell Squat"
+  ],
+  "bodyPart": "Pernas",
+  "target": "Glúteos, Quadríceps",
+  "equipment": "Barra",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Adutores",
+   "Lombar"
+  ],
+  "instructions": [
+   "Apoie a barra na parte alta das costas, pés na largura dos ombros.",
+   "Inspire, firme o abdômen e mantenha o peito alto.",
+   "Flexione quadril e joelhos e desça o quanto conseguir com os pés no chão.",
+   "Empurre o chão até ficar em pé."
+  ]
+ },
+ {
+  "id": "barbell-front-squat",
+  "internalId": 900039,
+  "name": "Agachamento frontal",
+  "aliases": [
+   "Barbell Front Squat",
+   "Front Squat"
+  ],
+  "bodyPart": "Pernas",
+  "target": "Glúteos, Quadríceps",
+  "equipment": "Barra",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Adutores",
+   "Parte alta das costas"
+  ],
+  "instructions": [
+   "Apoie a barra na frente dos ombros e mantenha os cotovelos altos.",
+   "Firme o abdômen e o peito.",
+   "Desça o quanto conseguir sem baixar os cotovelos nem tirar os pés do chão.",
+   "Empurre o chão até ficar em pé."
+  ]
+ },
+ {
+  "id": "dumbbell-goblet-squat",
+  "internalId": 900040,
+  "name": "Agachamento goblet",
+  "aliases": [
+   "Dumbbell Goblet Squat",
+   "Goblet Squat"
+  ],
+  "bodyPart": "Pernas",
+  "target": "Glúteos, Quadríceps",
+  "equipment": "Halteres",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Adutores"
+  ],
+  "instructions": [
+   "Segure um halter na vertical junto ao peito, pés um pouco além dos ombros.",
+   "Firme o abdômen.",
+   "Agache entre os pés com os calcanhares no chão.",
+   "Suba com o peito alto."
+  ]
+ },
+ {
+  "id": "bodyweight-squat",
+  "internalId": 900041,
+  "name": "Agachamento livre sem carga",
+  "aliases": [
+   "Bodyweight Squat",
+   "Air Squat"
+  ],
+  "bodyPart": "Pernas",
+  "target": "Glúteos, Quadríceps",
+  "equipment": "Peso do corpo",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Adutores"
+  ],
+  "instructions": [
+   "Pés na largura dos ombros, braços à frente para equilibrar.",
+   "Firme o abdômen e o peito.",
+   "Flexione quadril e joelhos e desça com os calcanhares no chão.",
+   "Empurre o chão até ficar em pé."
+  ]
+ },
+ {
+  "id": "leg-press",
+  "internalId": 900042,
+  "name": "Leg press",
+  "aliases": [
+   "Leg Press",
+   "Machine Leg Press",
+   "45-Degree Leg Press"
+  ],
+  "bodyPart": "Pernas",
+  "target": "Glúteos, Quadríceps",
+  "equipment": "Máquina",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Adutores",
+   "Posteriores de coxa"
+  ],
+  "instructions": [
+   "Sente-se com as costas apoiadas e os pés no meio da plataforma.",
+   "Destrave a carga sem estender totalmente os joelhos.",
+   "Desça a plataforma até antes de o quadril sair do apoio.",
+   "Empurre com os dois pés e trave antes de sair."
+  ]
+ },
+ {
+  "id": "leg-extension",
+  "internalId": 900043,
+  "name": "Cadeira extensora",
+  "aliases": [
+   "Leg Extension",
+   "Machine Leg Extension",
+   "Seated Leg Extension"
+  ],
+  "bodyPart": "Pernas",
+  "target": "Quadríceps",
+  "equipment": "Máquina",
+  "category": "Força",
+  "secondaryMuscles": [],
+  "instructions": [
+   "Ajuste o banco para os joelhos alinharem com o eixo da máquina.",
+   "Segure as pegadas laterais.",
+   "Estenda os joelhos e contraia as coxas no alto.",
+   "Desça devagar."
+  ]
+ },
+ {
+  "id": "seated-leg-curl",
+  "internalId": 900044,
+  "name": "Cadeira flexora",
+  "aliases": [
+   "Seated Leg Curl",
+   "Seated Hamstring Curl",
+   "Machine Seated Leg Curl"
+  ],
+  "bodyPart": "Pernas",
+  "target": "Posteriores de coxa",
+  "equipment": "Máquina",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Panturrilhas"
+  ],
+  "instructions": [
+   "Alinhe os joelhos com o eixo e apoie o rolo acima dos calcanhares.",
+   "Trave o apoio das coxas e segure as pegadas.",
+   "Flexione os joelhos, levando o rolo para baixo do banco.",
+   "Volte devagar."
+  ]
+ },
+ {
+  "id": "barbell-romanian-deadlift",
+  "internalId": 900045,
+  "name": "Terra romeno",
+  "aliases": [
+   "Barbell Romanian Deadlift",
+   "RDL"
+  ],
+  "bodyPart": "Pernas",
+  "target": "Glúteos, Posteriores de coxa",
+  "equipment": "Barra",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Antebraços",
+   "Lombar"
+  ],
+  "instructions": [
+   "Em pé, segure a barra à frente das coxas, joelhos levemente flexionados.",
+   "Firme o tronco, braços estendidos.",
+   "Leve o quadril para trás, descendo a barra junto às pernas até alongar os posteriores.",
+   "Traga o quadril à frente e contraia os glúteos."
+  ]
+ },
+ {
+  "id": "barbell-hip-thrust",
+  "internalId": 900046,
+  "name": "Elevação pélvica com barra",
+  "aliases": [
+   "Barbell Hip Thrust",
+   "Hip Thrust"
+  ],
+  "bodyPart": "Pernas",
+  "target": "Glúteos",
+  "equipment": "Barra, Banco",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Posteriores de coxa"
+  ],
+  "instructions": [
+   "Apoie a parte alta das costas no banco, com a barra sobre o quadril.",
+   "Segure a barra e firme o abdômen.",
+   "Eleve o quadril até alinhar tronco e coxas.",
+   "Contraia os glúteos e desça com controle."
+  ]
+ },
+ {
+  "id": "dumbbell-bulgarian-split-squat",
+  "internalId": 900047,
+  "name": "Agachamento búlgaro",
+  "aliases": [
+   "Dumbbell Bulgarian Split Squat"
+  ],
+  "bodyPart": "Pernas",
+  "target": "Glúteos, Quadríceps",
+  "equipment": "Banco, Halteres",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Adutores",
+   "Posteriores de coxa"
+  ],
+  "instructions": [
+   "Segure os halteres e apoie o peito do pé de trás no banco.",
+   "Flexione o joelho da frente até a coxa ficar quase paralela ao chão.",
+   "Empurre o pé da frente e suba.",
+   "Termine as repetições e troque de perna."
+  ]
+ },
+ {
+  "id": "walking-lunge",
+  "internalId": 900048,
+  "name": "Avanço caminhando",
+  "aliases": [
+   "Walking Lunge",
+   "Bodyweight Walking Lunge"
+  ],
+  "bodyPart": "Pernas",
+  "target": "Glúteos, Quadríceps",
+  "equipment": "Peso do corpo",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Adutores",
+   "Posteriores de coxa"
+  ],
+  "instructions": [
+   "Em pé, mãos no quadril ou à frente do peito.",
+   "Dê um passo e flexione os dois joelhos até o de trás chegar perto do chão.",
+   "Empurre com o pé da frente e avance com a outra perna.",
+   "Continue alternando em ritmo controlado."
+  ]
+ },
+ {
+  "id": "machine-hip-abduction",
+  "internalId": 900049,
+  "name": "Cadeira abdutora",
+  "aliases": [
+   "Machine Hip Abduction",
+   "Seated Hip Abduction Machine",
+   "Outer Thigh Machine"
+  ],
+  "bodyPart": "Pernas",
+  "target": "Abdutores",
+  "equipment": "Máquina",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Glúteos"
+  ],
+  "instructions": [
+   "Sente-se com as almofadas na parte de fora das coxas.",
+   "Segure as pegadas.",
+   "Abra as pernas empurrando as almofadas.",
+   "Volte devagar."
+  ]
+ },
+ {
+  "id": "machine-hip-adduction",
+  "internalId": 900050,
+  "name": "Cadeira adutora",
+  "aliases": [
+   "Machine Hip Adduction",
+   "Seated Hip Adduction Machine",
+   "Inner Thigh Machine"
+  ],
+  "bodyPart": "Pernas",
+  "target": "Adutores",
+  "equipment": "Máquina",
+  "category": "Força",
+  "secondaryMuscles": [],
+  "instructions": [
+   "Sente-se com as almofadas na parte de dentro das coxas, em uma abertura confortável.",
+   "Segure as pegadas.",
+   "Feche as pernas até as almofadas quase se tocarem.",
+   "Abra devagar."
+  ]
+ },
+ {
+  "id": "machine-standing-calf-raise",
+  "internalId": 900051,
+  "name": "Panturrilha em pé na máquina",
+  "aliases": [
+   "Machine Standing Calf Raise",
+   "Standing Calf Raise Machine"
+  ],
+  "bodyPart": "Pernas",
+  "target": "Panturrilhas",
+  "equipment": "Máquina",
+  "category": "Força",
+  "secondaryMuscles": [],
+  "instructions": [
+   "Apoie os ombros nas almofadas e a ponta dos pés na plataforma.",
+   "Desça os calcanhares até alongar as panturrilhas.",
+   "Eleve os calcanhares.",
+   "Desça com controle."
+  ]
+ },
+ {
+  "id": "seated-calf-raise",
+  "internalId": 900052,
+  "name": "Panturrilha sentado",
+  "aliases": [
+   "Seated Calf Raise",
+   "Seated Calf Raise Machine",
+   "Machine Seated Calf Raise"
+  ],
+  "bodyPart": "Pernas",
+  "target": "Panturrilhas",
+  "equipment": "Máquina",
+  "category": "Força",
+  "secondaryMuscles": [],
+  "instructions": [
+   "Sente-se com a ponta dos pés na plataforma e as almofadas sobre as coxas.",
+   "Solte a trava.",
+   "Desça os calcanhares até alongar.",
+   "Eleve os calcanhares e trave ao terminar."
+  ]
+ },
+ {
+  "id": "crunch",
+  "internalId": 900053,
+  "name": "Abdominal crunch",
+  "aliases": [
+   "Crunch",
+   "Abdominal Curl-Up"
+  ],
+  "bodyPart": "Abdômen",
+  "target": "Abdômen",
+  "equipment": "Peso do corpo",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Oblíquos"
+  ],
+  "instructions": [
+   "Deite com os joelhos flexionados e os braços cruzados no peito.",
+   "Solte o ar e aproxime as costelas do quadril até tirar as escápulas do chão.",
+   "Volte devagar."
+  ]
+ },
+ {
+  "id": "plank",
+  "internalId": 900054,
+  "name": "Prancha",
+  "aliases": [
+   "Plank",
+   "Forearm Plank",
+   "Front Plank"
+  ],
+  "bodyPart": "Abdômen",
+  "target": "Abdômen",
+  "equipment": "Peso do corpo",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Glúteos",
+   "Oblíquos",
+   "Serrátil"
+  ],
+  "instructions": [
+   "Apoie os antebraços no chão, cotovelos abaixo dos ombros.",
+   "Eleve o corpo, reto da cabeça aos calcanhares.",
+   "Contraia abdômen e glúteos.",
+   "Segure pelo tempo desejado, respirando."
+  ]
+ },
+ {
+  "id": "side-plank",
+  "internalId": 900055,
+  "name": "Prancha lateral",
+  "aliases": [
+   "Side Plank",
+   "Side Bridge",
+   "Forearm Side Plank"
+  ],
+  "bodyPart": "Abdômen",
+  "target": "Oblíquos",
+  "equipment": "Peso do corpo",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Abdutores",
+   "Abdômen"
+  ],
+  "instructions": [
+   "Deite de lado com o cotovelo abaixo do ombro.",
+   "Eleve o quadril até alinhar ombros e tornozelos.",
+   "Segure pelo tempo desejado.",
+   "Desça com controle e troque de lado."
+  ]
+ },
+ {
+  "id": "hanging-knee-raise",
+  "internalId": 900056,
+  "name": "Elevação de joelhos na barra",
+  "aliases": [
+   "Hanging Knee Raise",
+   "Hanging Bent-Knee Raise"
+  ],
+  "bodyPart": "Abdômen",
+  "target": "Abdômen",
+  "equipment": "Barra fixa",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Flexores do quadril"
+  ],
+  "instructions": [
+   "Pendure-se na barra com os braços estendidos.",
+   "Firme o abdômen e leve os joelhos em direção ao peito.",
+   "Enrole um pouco o quadril no alto.",
+   "Desça devagar sem balançar."
+  ]
+ },
+ {
+  "id": "hanging-leg-raise",
+  "internalId": 900057,
+  "name": "Elevação de pernas na barra",
+  "aliases": [
+   "Hanging Leg Raise",
+   "Hanging Straight-Leg Raise"
+  ],
+  "bodyPart": "Abdômen",
+  "target": "Abdômen",
+  "equipment": "Barra fixa",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Flexores do quadril"
+  ],
+  "instructions": [
+   "Pendure-se na barra com as pernas estendidas.",
+   "Firme o tronco.",
+   "Eleve as pernas até perto da horizontal sem balançar.",
+   "Desça com controle."
+  ]
+ },
+ {
+  "id": "russian-twist",
+  "internalId": 900058,
+  "name": "Giro russo",
+  "aliases": [
+   "Russian Twist",
+   "Seated Russian Twist",
+   "Bodyweight Russian Twist"
+  ],
+  "bodyPart": "Abdômen",
+  "target": "Oblíquos",
+  "equipment": "Peso do corpo",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Abdômen"
+  ],
+  "instructions": [
+   "Sente-se com os joelhos flexionados e as mãos juntas à frente do peito.",
+   "Incline o tronco para trás com as costas longas.",
+   "Gire o tronco para um lado.",
+   "Passe pelo centro e gire para o outro."
+  ]
+ },
+ {
+  "id": "mountain-climber",
+  "internalId": 900059,
+  "name": "Escalador",
+  "aliases": [
+   "Mountain Climber"
+  ],
+  "bodyPart": "Cardio",
+  "target": "Abdômen, Flexores do quadril",
+  "equipment": "Peso do corpo",
+  "category": "Cardio",
+  "secondaryMuscles": [
+   "Deltoide anterior",
+   "Quadríceps"
+  ],
+  "instructions": [
+   "Comece em prancha alta.",
+   "Leve um joelho em direção ao peito.",
+   "Volte e leve o outro joelho.",
+   "Alterne em ritmo de corrida."
+  ]
+ },
+ {
+  "id": "dead-bug",
+  "internalId": 900060,
+  "name": "Inseto morto (dead bug)",
+  "aliases": [
+   "Dead Bug"
+  ],
+  "bodyPart": "Abdômen",
+  "target": "Abdômen",
+  "equipment": "Peso do corpo",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Flexores do quadril",
+   "Oblíquos"
+  ],
+  "instructions": [
+   "Deite com os braços apontados para o teto e quadris e joelhos a 90 graus.",
+   "Pressione a lombar contra o chão.",
+   "Estenda um braço para trás e a perna oposta.",
+   "Volte ao centro e alterne."
+  ]
+ },
+ {
+  "id": "cable-kneeling-crunch",
+  "internalId": 900061,
+  "name": "Abdominal na polia ajoelhado",
+  "aliases": [
+   "Cable Kneeling Crunch"
+  ],
+  "bodyPart": "Abdômen",
+  "target": "Abdômen",
+  "equipment": "Polia",
+  "category": "Força",
+  "secondaryMuscles": [
+   "Oblíquos"
+  ],
+  "instructions": [
+   "Ajoelhe de frente para a polia alta segurando a corda junto às têmporas.",
+   "Incline levemente o quadril.",
+   "Enrole o tronco, levando as costelas ao quadril.",
+   "Volte devagar."
+  ]
+ },
+ {
+  "id": "treadmill-running",
+  "internalId": 900062,
+  "name": "Corrida na esteira",
+  "aliases": [
+   "Treadmill Running",
+   "Treadmill Run"
+  ],
+  "bodyPart": "Cardio",
+  "target": "Panturrilhas, Glúteos, Quadríceps",
+  "equipment": "Esteira",
+  "category": "Cardio",
+  "secondaryMuscles": [
+   "Posteriores de coxa",
+   "Flexores do quadril"
+  ],
+  "instructions": [
+   "Comece caminhando e aumente a velocidade aos poucos.",
+   "Corra no centro, ombros relaxados e cotovelos a 90 graus.",
+   "Mantenha o ritmo pelo tempo ou distância desejados.",
+   "Reduza até caminhar antes de sair."
+  ]
+ },
+ {
+  "id": "treadmill-walking",
+  "internalId": 900063,
+  "name": "Caminhada na esteira",
+  "aliases": [
+   "Treadmill Walking",
+   "Treadmill Walk"
+  ],
+  "bodyPart": "Cardio",
+  "target": "Panturrilhas, Glúteos, Quadríceps",
+  "equipment": "Esteira",
+  "category": "Cardio",
+  "secondaryMuscles": [
+   "Posteriores de coxa",
+   "Flexores do quadril"
+  ],
+  "instructions": [
+   "Suba com a esteira parada, prenda a trava de segurança e inicie devagar.",
+   "Caminhe ereto, olhando para a frente.",
+   "Mantenha a passada no centro da lona.",
+   "Pare a esteira antes de descer."
+  ]
+ },
+ {
+  "id": "jump-rope",
+  "internalId": 900064,
+  "name": "Pular corda",
+  "aliases": [
+   "Jump Rope",
+   "Skipping Rope",
+   "Rope Jumping"
+  ],
+  "bodyPart": "Cardio",
+  "target": "Panturrilhas",
+  "equipment": "Corda",
+  "category": "Cardio",
+  "secondaryMuscles": [
+   "Antebraços",
+   "Quadríceps"
+  ],
+  "instructions": [
+   "Comece com a corda atrás dos calcanhares e os cotovelos junto ao corpo.",
+   "Gire a corda usando os punhos.",
+   "Salte baixo na ponta dos pés.",
+   "Mantenha o ritmo."
+  ]
+ },
+ {
+  "id": "burpee",
+  "internalId": 900065,
+  "name": "Burpee",
+  "aliases": [
+   "Burpee"
+  ],
+  "bodyPart": "Cardio",
+  "target": "Peito, Glúteos, Quadríceps",
+  "equipment": "Peso do corpo",
+  "category": "Cardio",
+  "secondaryMuscles": [
+   "Abdômen",
+   "Panturrilhas",
+   "Deltoide anterior",
+   "Tríceps"
+  ],
+  "instructions": [
+   "Em pé, pés na largura dos ombros.",
+   "Agache, apoie as mãos e leve os pés para trás até a prancha.",
+   "Traga os pés de volta em direção às mãos.",
+   "Salte com os braços acima da cabeça e aterrisse suave."
+  ]
+ }
+]

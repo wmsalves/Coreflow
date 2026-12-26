@@ -219,7 +219,7 @@ export const dashboardCopy = {
       description:
         "Search the catalog, build a plan, execute it, and keep the completed work traceable.",
       initialLoadError:
-        "Fitness data could not be loaded yet. Check the backend connection, then search again.",
+        "Fitness data could not be loaded yet. Check your connection, then search again.",
       fallbackError: "Something went wrong.",
       planCreated: "Workout plan created. It is ready for real execution.",
       exerciseAdded: "Exercise added. The plan is taking shape.",
@@ -246,10 +246,11 @@ export const dashboardCopy = {
       catalog: {
         title: "Exercise catalog",
         description:
-          "Results come from Coreflow backend endpoints, not the external provider directly.",
+          "Pick an exercise to watch the movement and add it to your plan.",
         searchAria: "Search exercises",
         searchPlaceholder: "chest press, squat, shoulder press",
         searchButton: "Search",
+        credit: "Animations by Laurent Wu, adapted:",
         showMore: "Show more",
         showing: (visible: number, total: number) =>
           `Showing ${visible} of ${total}`,
@@ -265,7 +266,7 @@ export const dashboardCopy = {
           `A ${bodyPart.toLowerCase()} movement focused on ${target.toLowerCase()}, configured here with ${equipment.toLowerCase()} in mind.`,
         contextTitle: "Movement context",
         difficulty: "Difficulty",
-        difficultyFallback: "Provider not specified",
+        difficultyFallback: "Not specified",
         emptyTitle: "Select an exercise",
         emptyDescription:
           "Pick a catalog result to inspect media, details, and workout settings.",
@@ -589,7 +590,7 @@ export const dashboardCopy = {
       description:
         "Pesquise o catalogo, monte um plano, execute e mantenha o trabalho concluido rastreavel.",
       initialLoadError:
-        "Os dados de treino ainda nao puderam ser carregados. Verifique a conexao com o backend e tente pesquisar novamente.",
+        "Os dados de treino ainda nao puderam ser carregados. Verifique sua conexão e tente pesquisar novamente.",
       fallbackError: "Algo deu errado.",
       planCreated: "Plano de treino criado. Ele ja esta pronto para execucao real.",
       exerciseAdded: "Exercicio adicionado. O plano esta ganhando forma.",
@@ -618,10 +619,11 @@ export const dashboardCopy = {
       catalog: {
         title: "Catalogo de exercicios",
         description:
-          "Os resultados vem dos endpoints backend do Coreflow, nao do provedor externo diretamente.",
+          "Escolha um exercício para ver o movimento e adicionar ao seu plano.",
         searchAria: "Pesquisar exercicios",
         searchPlaceholder: "chest press, squat, shoulder press",
         searchButton: "Pesquisar",
+        credit: "Animações de Laurent Wu, adaptadas:",
         showMore: "Mostrar mais",
         showing: (visible: number, total: number) =>
           `Mostrando ${visible} de ${total}`,
@@ -637,7 +639,7 @@ export const dashboardCopy = {
           `Movimento de ${bodyPart.toLowerCase()} com foco em ${target.toLowerCase()}, configurado aqui considerando ${equipment.toLowerCase()}.`,
         contextTitle: "Contexto do movimento",
         difficulty: "Dificuldade",
-        difficultyFallback: "Nao informado pelo provedor",
+        difficultyFallback: "Não informada",
         emptyTitle: "Selecione um exercicio",
         emptyDescription:
           "Escolha um resultado do catalogo para ver midia, detalhes e ajustes do treino.",

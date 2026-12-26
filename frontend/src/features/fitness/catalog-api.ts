@@ -1,89 +1,58 @@
 import "server-only";
+import catalog from "@/features/fitness/data/exercise-catalog.json";
 import type { ExerciseDetail, ExerciseSummary } from "@/features/fitness/types";
 
-type ApiResponse<T> = {
-  message: string;
-  data: T;
-};
+// Local catalog, credited in public/exercises/NOTICE.md.
+// internalId is saved with user plans: keep it stable and only append new entries.
+type CatalogEntry = (typeof catalog)[number];
 
-type ApiErrorResponse = {
-  message?: string;
-};
+function toSummary(entry: CatalogEntry): ExerciseSummary {
+  return {
+    bodyPart: entry.bodyPart,
+    category: entry.category,
+    equipment: entry.equipment,
+    gifUrl: `/exercises/${entry.id}.webp`,
+    id: entry.id,
+    imageUrl: `/exercises/${entry.id}.still.webp`,
+    internalId: entry.internalId,
+    name: entry.name,
+    target: entry.target,
+    videoUrl: null,
+  };
+}
 
-function getApiBaseUrl() {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+// Lower case and without accents, so "triceps" finds "Tríceps".
+function normalize(text: string) {
+  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+}
 
-  if (!baseUrl) {
-    throw new Error("Missing NEXT_PUBLIC_API_URL.");
+export async function listExerciseCatalog(): Promise<ExerciseSummary[]> {
+  return catalog.map(toSummary);
+}
+
+export async function searchExerciseCatalog(query: string): Promise<ExerciseSummary[]> {
+  const words = normalize(query).split(/\s+/).filter(Boolean);
+
+  return catalog
+    .filter((entry) => {
+      const text = normalize(
+        [entry.name, ...entry.aliases, entry.bodyPart, entry.target, entry.equipment].join(" "),
+      );
+      return words.every((word) => text.includes(word));
+    })
+    .map(toSummary);
+}
+
+export async function getExerciseCatalogDetail(id: string): Promise<ExerciseDetail> {
+  const entry = catalog.find((item) => item.id === id);
+
+  if (!entry) {
+    throw new Error("Exercise not found.");
   }
 
-  return baseUrl.replace(/\/+$/, "");
-}
-
-function buildUrl(path: string, query?: Record<string, string | number | boolean | null | undefined>) {
-  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  const url = new URL(`${getApiBaseUrl()}${normalizedPath}`);
-
-  if (query) {
-    for (const [key, value] of Object.entries(query)) {
-      if (value !== undefined && value !== null) {
-        url.searchParams.set(key, String(value));
-      }
-    }
-  }
-
-  return url.toString();
-}
-
-async function readErrorMessage(response: Response) {
-  const fallback = "API request failed.";
-  const rawBody = await response.text();
-
-  if (!rawBody) {
-    return fallback;
-  }
-
-  try {
-    const parsed = JSON.parse(rawBody) as ApiErrorResponse;
-    return parsed.message || fallback;
-  } catch {
-    return rawBody;
-  }
-}
-
-async function catalogRequest<T>(
-  path: string,
-  accessToken: string,
-  query?: Record<string, string | number | boolean | null | undefined>,
-) {
-  const response = await fetch(buildUrl(path, query), {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error(await readErrorMessage(response));
-  }
-
-  const payload = (await response.json()) as ApiResponse<T>;
-  return payload.data;
-}
-
-export function listExerciseCatalog(accessToken: string) {
-  return catalogRequest<ExerciseSummary[]>("/v1/fitness/exercises", accessToken);
-}
-
-export function searchExerciseCatalog(query: string, accessToken: string) {
-  return catalogRequest<ExerciseSummary[]>("/v1/fitness/exercises/search", accessToken, {
-    q: query.trim(),
-  });
-}
-
-export function getExerciseCatalogDetail(id: string, accessToken: string) {
-  return catalogRequest<ExerciseDetail>(
-    `/v1/fitness/exercises/${encodeURIComponent(id)}`,
-    accessToken,
-  );
+  return {
+    ...toSummary(entry),
+    instructions: entry.instructions,
+    secondaryMuscles: entry.secondaryMuscles,
+  };
 }

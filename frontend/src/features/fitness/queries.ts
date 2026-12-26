@@ -123,10 +123,10 @@ function groupBy<T, K extends string>(items: T[], getKey: (item: T) => K) {
   return grouped;
 }
 
-export async function getFitnessWorkspaceData(userId: string, accessToken: string) {
+export async function getFitnessWorkspaceData(userId: string) {
   const [activeSessionResult, exercisesResult, plansResult, logsResult] = await Promise.allSettled([
     getActiveWorkoutSessionForUser(userId),
-    listExerciseCatalog(accessToken),
+    listExerciseCatalog(),
     getWorkoutPlansForUser(userId),
     getWorkoutLogsForUser(userId),
   ]);

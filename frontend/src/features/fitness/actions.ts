@@ -19,7 +19,7 @@ import type {
   WorkoutPlan,
   WorkoutSession,
 } from "@/features/fitness/types";
-import { requireAccessToken, requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 const maxNameLength = 120;
@@ -149,21 +149,21 @@ async function createWorkoutLogWithExercises(input: {
 }
 
 export async function listExerciseCatalogAction() {
-  const accessToken = await requireAccessToken();
-  return listExerciseCatalog(accessToken);
+  await requireUser();
+  return listExerciseCatalog();
 }
 
 export async function searchExerciseCatalogAction(query: string) {
-  const accessToken = await requireAccessToken();
+  await requireUser();
   const normalizedQuery = query.trim();
   return normalizedQuery
-    ? searchExerciseCatalog(normalizedQuery, accessToken)
-    : listExerciseCatalog(accessToken);
+    ? searchExerciseCatalog(normalizedQuery)
+    : listExerciseCatalog();
 }
 
 export async function getExerciseDetailAction(id: string) {
-  const accessToken = await requireAccessToken();
-  return getExerciseCatalogDetail(id, accessToken);
+  await requireUser();
+  return getExerciseCatalogDetail(id);
 }
 
 export async function createWorkoutPlanAction(input: {
