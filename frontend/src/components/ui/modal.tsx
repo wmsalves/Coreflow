@@ -120,7 +120,7 @@ export function Modal({
         aria-modal="true"
         className={cn(
           "relative max-h-[calc(100dvh-4rem-env(safe-area-inset-top))] w-full max-w-lg overflow-hidden rounded-t-[1.65rem] sm:max-h-[min(42rem,calc(100dvh-3rem))] sm:rounded-[1.65rem]",
-          "border border-[var(--landing-border-strong)] bg-[var(--landing-panel)] text-[var(--landing-text)] shadow-[var(--landing-shadow)]",
+          "border border-[var(--landing-border-strong)] bg-[var(--landing-bg-elevated)] text-[var(--landing-text)] shadow-[var(--landing-shadow)]",
         )}
         ref={dialogRef}
         role="dialog"
