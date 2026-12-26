@@ -1,105 +1,19 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import type { PomodoroPhase, PomodoroSettings } from "@/features/focus/types/focus-types";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  advance,
+  clampSetting,
+  createInitialState,
+  defaultSettings,
+  pomodoroSettingLimits,
+  secondsForPhase,
+  startTimer,
+  type PomodoroState,
+} from "@/features/focus/pomodoro-timer";
+import type { PomodoroSettings } from "@/features/focus/types/focus-types";
 
-const defaultSettings: PomodoroSettings = {
-  cycles: 4,
-  focusMinutes: 25,
-  longBreakMinutes: 15,
-  shortBreakMinutes: 5,
-};
-
-export const pomodoroSettingLimits = {
-  cycles: { max: 8, min: 1 },
-  focusMinutes: { max: 120, min: 5 },
-  longBreakMinutes: { max: 45, min: 5 },
-  shortBreakMinutes: { max: 30, min: 1 },
-} satisfies Record<keyof PomodoroSettings, { max: number; min: number }>;
-
-type PomodoroState = {
-  cycle: number;
-  completedFocusCycles: number;
-  focusSeconds: number;
-  isRunning: boolean;
-  phase: PomodoroPhase;
-  remainingSeconds: number;
-};
-
-function createInitialState(settings: PomodoroSettings, isRunning = false): PomodoroState {
-  return {
-    cycle: 1,
-    completedFocusCycles: 0,
-    focusSeconds: 0,
-    isRunning,
-    phase: "focus",
-    remainingSeconds: settings.focusMinutes * 60,
-  };
-}
-
-function clampSetting(value: number, min: number, max: number) {
-  if (Number.isNaN(value)) {
-    return min;
-  }
-  return Math.min(max, Math.max(min, Math.round(value)));
-}
-
-function secondsForPhase(phase: PomodoroPhase, settings: PomodoroSettings) {
-  if (phase === "short_break") {
-    return settings.shortBreakMinutes * 60;
-  }
-
-  if (phase === "long_break") {
-    return settings.longBreakMinutes * 60;
-  }
-
-  return settings.focusMinutes * 60;
-}
-
-function tick(current: PomodoroState, settings: PomodoroSettings): PomodoroState {
-  if (!current.isRunning || current.phase === "complete") {
-    return current;
-  }
-
-  const focusSeconds = current.phase === "focus" ? current.focusSeconds + 1 : current.focusSeconds;
-
-  if (current.remainingSeconds > 1) {
-    return {
-      ...current,
-      focusSeconds,
-      remainingSeconds: current.remainingSeconds - 1,
-    };
-  }
-
-  if (current.phase === "focus") {
-    const nextPhase: PomodoroPhase = current.cycle >= settings.cycles ? "long_break" : "short_break";
-    return {
-      ...current,
-      completedFocusCycles: current.completedFocusCycles + 1,
-      focusSeconds,
-      phase: nextPhase,
-      remainingSeconds: secondsForPhase(nextPhase, settings),
-    };
-  }
-
-  if (current.cycle >= settings.cycles) {
-    return {
-      ...current,
-      focusSeconds,
-      isRunning: false,
-      phase: "complete",
-      remainingSeconds: 0,
-    };
-  }
-
-  return {
-    ...current,
-    cycle: current.cycle + 1,
-    focusSeconds,
-    phase: "focus",
-    remainingSeconds: settings.focusMinutes * 60,
-  };
-}
+export { pomodoroSettingLimits };
 
 export function formatTimer(totalSeconds: number) {
   const minutes = Math.floor(totalSeconds / 60);
@@ -107,21 +21,68 @@ export function formatTimer(totalSeconds: number) {
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
-export function usePomodoro(initialSettings: PomodoroSettings = defaultSettings) {
+function readStored(key: string) {
+  try {
+    const stored = JSON.parse(window.localStorage.getItem(key) ?? "null") as {
+      settings: PomodoroSettings;
+      state: PomodoroState;
+    } | null;
+
+    return stored && typeof stored.state?.remainingSeconds === "number" && stored.settings
+      ? stored
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export function usePomodoro(storageKey: string, initialSettings: PomodoroSettings = defaultSettings) {
   const [settings, setSettings] = useState<PomodoroSettings>(initialSettings);
   const [timerState, setTimerState] = useState<PomodoroState>(() => createInitialState(initialSettings));
 
+  const restored = useRef(false);
+
+  // Restore after hydration: the server does not know what the browser stored.
   useEffect(() => {
-    if (!timerState.isRunning || timerState.phase === "complete") {
+    const restore = window.setTimeout(() => {
+      const stored = readStored(storageKey);
+      restored.current = true;
+
+      if (stored) {
+        setSettings(stored.settings);
+        setTimerState(advance(stored.state, stored.settings, Date.now()));
+      }
+    }, 0);
+
+    return () => window.clearTimeout(restore);
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (!restored.current) {
       return;
     }
 
-    const timer = window.setInterval(() => {
-      setTimerState((current) => tick(current, settings));
-    }, 1000);
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify({ settings, state: timerState }));
+    } catch {
+      // Storage can be blocked; the timer still works until the page closes.
+    }
+  }, [settings, storageKey, timerState]);
 
-    return () => window.clearInterval(timer);
-  }, [settings, timerState.isRunning, timerState.phase]);
+  useEffect(() => {
+    if (!timerState.isRunning) {
+      return;
+    }
+
+    const update = () => setTimerState((current) => advance(current, settings, Date.now()));
+    const timer = window.setInterval(update, 250);
+    document.addEventListener("visibilitychange", update);
+
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, [settings, timerState.isRunning]);
 
   const progress = useMemo(() => {
     if (timerState.phase === "complete") {
@@ -132,18 +93,14 @@ export function usePomodoro(initialSettings: PomodoroSettings = defaultSettings)
     return Math.round(((total - timerState.remainingSeconds) / total) * 100);
   }, [settings, timerState.phase, timerState.remainingSeconds]);
 
-  function start() {
-    setTimerState((current) => {
-      if (current.phase === "complete") {
-        return createInitialState(settings, true);
-      }
-
-      return { ...current, isRunning: true };
-    });
+  function start(sessionId: string | null) {
+    const now = Date.now();
+    setTimerState((current) => startTimer(current, settings, sessionId, now));
   }
 
   function pause() {
-    setTimerState((current) => ({ ...current, isRunning: false }));
+    const now = Date.now();
+    setTimerState((current) => ({ ...advance(current, settings, now), isRunning: false }));
   }
 
   function reset() {
@@ -185,6 +142,7 @@ export function usePomodoro(initialSettings: PomodoroSettings = defaultSettings)
     progress,
     remainingSeconds: timerState.remainingSeconds,
     reset,
+    sessionId: timerState.sessionId,
     settings,
     start,
     pause,

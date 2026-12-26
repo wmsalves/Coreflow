@@ -109,6 +109,8 @@ export const focusCopy = {
       description: "Run a clean focus cycle, linked to a session when the target is known.",
       noSession: "Free focus mode",
       noSessionDescription: "Time will be saved as standalone focus history.",
+      runBelongsTo: (title: string | null) =>
+        `This time will be saved to ${title ? `"${title}"` : "free focus"}. Save or reset it before starting another one.`,
       selected: "Linked study session",
       active: "Active study session",
       standaloneTotal: (seconds: number) => `${formatDuration(seconds)} saved outside sessions`,
@@ -255,6 +257,8 @@ export const focusCopy = {
       description: "Rode um ciclo limpo de foco, conectado a uma sessao quando o alvo estiver claro.",
       noSession: "Modo foco livre",
       noSessionDescription: "O tempo sera salvo como historico de foco avulso.",
+      runBelongsTo: (title: string | null) =>
+        `Este tempo será salvo em ${title ? `"${title}"` : "foco livre"}. Salve ou zere antes de começar outro.`,
       selected: "Sessao de estudo conectada",
       active: "Sessao de estudo ativa",
       standaloneTotal: (seconds: number) => `${formatDuration(seconds)} salvos fora de sessoes`,
