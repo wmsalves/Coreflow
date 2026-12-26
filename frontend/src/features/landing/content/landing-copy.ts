@@ -122,6 +122,7 @@ export type LandingCopy = {
         label: string;
         note: string;
         progress: string;
+        width: string;
       }>;
     };
   };
@@ -208,7 +209,7 @@ export const landingCopy: Record<LandingLocale, LandingCopy> = {
           },
           {
             badge: "Next",
-            detail: "Upper body workout at 18:00",
+            detail: "Upper body, 5 exercises",
             status: "next",
             title: "Training plan",
           },
@@ -337,9 +338,9 @@ export const landingCopy: Record<LandingLocale, LandingCopy> = {
         ],
         title: "One place to run the day",
         unifiedRows: [
-          { label: "Habits", note: "Reading, hydration, mobility", progress: "75%" },
-          { label: "Focus", note: "Strategy sprint in progress", progress: "68%" },
-          { label: "Fitness", note: "Upper body planned for tonight", progress: "40%" },
+          { label: "Habits", note: "Reading, hydration, mobility", progress: "3 of 4", width: "75%" },
+          { label: "Focus", note: "Strategy sprint in progress", progress: "2h 40m", width: "68%" },
+          { label: "Fitness", note: "Upper body in progress", progress: "2 of 5", width: "40%" },
         ],
       },
     },
@@ -424,7 +425,7 @@ export const landingCopy: Record<LandingLocale, LandingCopy> = {
           },
           {
             badge: "Próximo",
-            detail: "Treino de membros superiores às 18h",
+            detail: "Membros superiores, 5 exercícios",
             status: "next",
             title: "Plano de treino",
           },
@@ -553,9 +554,9 @@ export const landingCopy: Record<LandingLocale, LandingCopy> = {
         ],
         title: "Um lugar para conduzir o dia",
         unifiedRows: [
-          { label: "Hábitos", note: "Leitura, hidratação, mobilidade", progress: "75%" },
-          { label: "Foco", note: "Sprint estratégico em andamento", progress: "68%" },
-          { label: "Treino", note: "Membros superiores para esta noite", progress: "40%" },
+          { label: "Hábitos", note: "Leitura, hidratação, mobilidade", progress: "3 de 4", width: "75%" },
+          { label: "Foco", note: "Sprint estratégico em andamento", progress: "2h 40m", width: "68%" },
+          { label: "Treino", note: "Membros superiores em andamento", progress: "2 de 5", width: "40%" },
         ],
       },
     },

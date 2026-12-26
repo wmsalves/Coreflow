@@ -80,6 +80,7 @@ export function DailyFlowSection({ copy }: DailyFlowSectionProps) {
           <div className="grid gap-4 md:grid-cols-2">
             {copy.highlights.map((highlight, index) => (
               <SignalPanel
+                mobileCompact
                 key={highlight.title}
                 style={revealStyle(140 + index * 60)}
                 {...highlight}
@@ -109,10 +110,12 @@ function UnifiedRow({
   label,
   note,
   progress,
+  width,
 }: {
   label: string;
   note: string;
   progress: string;
+  width: string;
 }) {
   return (
     <div className="landing-card-soft rounded-[1.4rem] border border-(--landing-border) bg-(--landing-surface) p-4 shadow-[var(--landing-shadow-soft)]">
@@ -121,7 +124,7 @@ function UnifiedRow({
         <p className="text-sm text-(--landing-text-faint)">{progress}</p>
       </div>
       <p className="mt-2 text-sm text-(--landing-text-muted)">{note}</p>
-      <ProgressBar className="mt-4" value={progress} />
+      <ProgressBar className="mt-4" value={width} />
     </div>
   );
 }

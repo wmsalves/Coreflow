@@ -20,12 +20,12 @@ const proofPoints = {
   en: [
     "Habits, focus, and training in one operating rhythm.",
     "A calmer dashboard for the day.",
-    "Sign in with your email and password.",
+    "All you need is an email and a password.",
   ],
   "pt-BR": [
     "Hábitos, foco e treino em um único ritmo operacional.",
     "Um dashboard mais calmo para o dia a dia.",
-    "Entre com seu e-mail e senha.",
+    "Você só precisa de e-mail e senha.",
   ],
 } as const;
 
