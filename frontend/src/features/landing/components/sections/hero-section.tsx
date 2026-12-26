@@ -1,8 +1,7 @@
 import type { CSSProperties, RefObject } from "react";
 import Link from "next/link";
-import { ArrowRight, ChartColumnIncreasing } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { LandingCopy } from "@/features/landing/content/landing-copy";
-import { ProgressBar } from "@/features/landing/components/landing-primitives";
 import { revealStyle } from "@/features/landing/lib/reveal";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +16,6 @@ export function HeroSection({
   heroHeadlineStyle,
   previewRef,
 }: HeroSectionProps) {
-  const heroStats = [copy.showcase.stats[0], copy.showcase.stats[1]];
   const mobilePrinciples = copy.hero.principles.slice(0, 2);
 
   return (
@@ -57,7 +55,7 @@ export function HeroSection({
             </Link>
             <Link
               className="hidden h-12 items-center justify-center rounded-full border border-(--landing-border) bg-(--landing-button-secondary) px-5 text-sm font-medium text-(--landing-text-soft) transition duration-300 hover:-translate-y-0.5 hover:border-(--landing-border-strong) hover:bg-(--landing-button-secondary-hover) hover:text-(--landing-text) sm:inline-flex"
-              href="#showcase"
+              href="#pillars"
             >
               {copy.hero.ctaSecondary}
             </Link>
@@ -67,22 +65,6 @@ export function HeroSection({
             className="landing-reveal grid gap-2 sm:hidden"
             style={revealStyle(240)}
           >
-            <div className="grid grid-cols-2 gap-2">
-              {heroStats.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-[1.2rem] border border-(--landing-border) bg-(--landing-surface) px-3 py-3 shadow-[var(--landing-shadow-soft)]"
-                >
-                  <p className="text-[10px] uppercase tracking-[0.18em] text-(--landing-text-faint)">
-                    {stat.label}
-                  </p>
-                  <p className="mt-1 text-sm font-medium text-(--landing-text)">
-                    {stat.value}
-                  </p>
-                </div>
-              ))}
-            </div>
-
             <details className="group rounded-[1.2rem] border border-(--landing-border) bg-(--landing-surface) px-4 py-2.5 shadow-[var(--landing-shadow-soft)]">
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium text-(--landing-text) [&::-webkit-details-marker]:hidden">
                 <span>{copy.hero.preview.title}</span>
@@ -137,13 +119,6 @@ export function HeroSection({
             <div className="relative overflow-hidden rounded-[calc(2.85rem-1px)] bg-[var(--landing-panel)] p-4 sm:p-5">
               <div className="relative rounded-[2.15rem] border border-(--landing-border) bg-[var(--landing-preview-inner-surface)] p-5 shadow-[var(--landing-preview-inner-shadow)] sm:p-6">
                 <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,var(--landing-accent-ember),transparent)] opacity-70" />
-                <div className="pointer-events-none absolute right-5 top-5 hidden items-center gap-3 rounded-full border border-(--landing-border) bg-(--landing-bg-elevated) px-3 py-2 text-xs shadow-[var(--landing-shadow-soft)] sm:flex">
-                  <span className="h-2 w-2 rounded-full bg-(--landing-accent) shadow-[0_0_14px_var(--landing-glow)]" />
-                  <span className="text-(--landing-text-soft)">
-                    {copy.hero.preview.aligned}
-                  </span>
-                </div>
-
                 <div className="flex items-center gap-3 border-b border-(--landing-border) pb-4">
                   <div className="flex items-center gap-1.5">
                     <span className="h-2.5 w-2.5 rounded-full bg-(--landing-text-faint)/50" />
@@ -166,16 +141,6 @@ export function HeroSection({
                       <PreviewMetric key={metric.label} {...metric} />
                     ))}
 
-                    <div className="landing-card-soft rounded-[1.6rem] border border-(--landing-border) bg-(--landing-surface) p-5 shadow-[var(--landing-shadow-soft)]">
-                      <div className="flex items-center justify-between text-xs uppercase tracking-[0.2em] text-(--landing-text-faint)">
-                        <span>{copy.hero.preview.consistencyLabel}</span>
-                        <span>{copy.hero.preview.consistencyPeriod}</span>
-                      </div>
-                      <ProgressBar className="mt-5" value="82%" />
-                      <p className="mt-4 text-sm leading-7 text-(--landing-text-muted)">
-                        {copy.hero.preview.consistencyBody}
-                      </p>
-                    </div>
                   </div>
                   <div className="space-y-4">
                     <div className="landing-card-soft rounded-[1.7rem] border border-(--landing-border) bg-(--landing-surface-alt) p-5 shadow-[var(--landing-shadow-soft)]">
@@ -195,51 +160,12 @@ export function HeroSection({
                       </div>
                     </div>
 
-                    <div className="landing-card-soft rounded-[1.7rem] border border-(--landing-border) bg-(--landing-surface) p-5 shadow-[var(--landing-shadow-soft)]">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-xs uppercase tracking-[0.2em] text-(--landing-text-faint)">
-                            {copy.showcase.weeklySummary}
-                          </p>
-                          <p className="mt-2 text-lg font-medium text-(--landing-text)">
-                            {copy.showcase.systemHealth.title}
-                          </p>
-                        </div>
-                        <ChartColumnIncreasing className="size-5 text-(--landing-text-faint)" />
-                      </div>
-
-                      <div className="mt-6 space-y-4">
-                        {copy.showcase.systemHealth.rows.map((row) => (
-                          <ChartRow key={row.label} {...row} />
-                        ))}
-                      </div>
-                    </div>
                   </div>
-                </div>
-
-                <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                  {heroStats.map((stat) => (
-                    <div
-                      key={stat.label}
-                      className="landing-card-soft rounded-[1.4rem] border border-(--landing-border) bg-(--landing-surface) px-4 py-4 shadow-[var(--landing-shadow-soft)]"
-                    >
-                      <p className="text-xs uppercase tracking-[0.2em] text-(--landing-text-faint)">
-                        {stat.label}
-                      </p>
-                      <p className="mt-2 text-lg font-medium text-(--landing-text)">
-                        {stat.value}
-                      </p>
-                    </div>
-                  ))}
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="pointer-events-none absolute -bottom-6 left-6 hidden rounded-[1.4rem] border border-(--landing-border) bg-(--landing-bg-elevated) px-4 py-3 text-xs text-(--landing-text-soft) shadow-[var(--landing-shadow-soft)] backdrop-blur-xl xl:flex xl:items-center xl:gap-3">
-            <span className="h-2 w-2 rounded-full bg-(--landing-accent-warm) shadow-[0_0_18px_var(--landing-accent-warm)]" />
-            {copy.hero.preview.consistencyLabel}
-          </div>
         </div>
       </div>
     </section>
@@ -301,26 +227,6 @@ function FlowRow({
       >
         {badge}
       </span>
-    </div>
-  );
-}
-
-function ChartRow({
-  label,
-  value,
-  width,
-}: {
-  label: string;
-  value: string;
-  width: string;
-}) {
-  return (
-    <div>
-      <div className="flex items-center justify-between text-sm">
-        <span className="text-(--landing-text-soft)">{label}</span>
-        <span className="text-(--landing-text-faint)">{value}</span>
-      </div>
-      <ProgressBar className="mt-3" value={width} />
     </div>
   );
 }

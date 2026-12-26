@@ -35,16 +35,6 @@ const DailyFlowSection = dynamic(() =>
     (mod) => mod.DailyFlowSection,
   ),
 );
-const ShowcaseSection = dynamic(() =>
-  import("@/features/landing/components/sections/showcase-section").then(
-    (mod) => mod.ShowcaseSection,
-  ),
-);
-const PricingSection = dynamic(() =>
-  import("@/features/landing/components/sections/pricing-section").then(
-    (mod) => mod.PricingSection,
-  ),
-);
 const FinalCtaSection = dynamic(() =>
   import("@/features/landing/components/sections/final-cta-section").then(
     (mod) => mod.FinalCtaSection,
@@ -106,8 +96,6 @@ export function LandingPage({ userEmail }: LandingPageProps) {
         <SolutionSection copy={copy.solution} />
         <PillarsSection copy={copy.pillars} />
         <DailyFlowSection copy={copy.workflow} />
-        <ShowcaseSection copy={copy.showcase} />
-        <PricingSection copy={copy.pricing} />
         <FinalCtaSection copy={copy.finalCta} />
         <LandingFooter copy={copy.footer} />
       </div>

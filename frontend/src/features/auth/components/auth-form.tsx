@@ -54,7 +54,9 @@ export function AuthForm({ feedback, mode }: AuthFormProps) {
             ) : null}
             {feedback.message ? (
               <p className="rounded-2xl border border-[rgba(31,122,99,0.18)] bg-[rgba(31,122,99,0.08)] px-4 py-3 text-sm text-[var(--accent)]">
-                {feedback.message}
+                {locale === "pt-BR" && feedback.message.startsWith("Account created.")
+                  ? "Conta criada. Confirme seu e-mail e depois entre."
+                  : feedback.message}
               </p>
             ) : null}
           </div>

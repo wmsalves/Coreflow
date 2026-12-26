@@ -1,5 +1,5 @@
 ﻿import Link from "next/link";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import type { LandingCopy } from "@/features/landing/content/landing-copy";
 
 type LandingFooterProps = {
@@ -20,7 +20,7 @@ export function LandingFooter({ copy }: LandingFooterProps) {
 
         <nav
           aria-label="Footer"
-          className="hidden gap-8 sm:grid sm:grid-cols-2 lg:grid-cols-4 lg:gap-10"
+          className="hidden gap-8 sm:grid sm:grid-cols-2 lg:gap-10"
         >
           {copy.groups.map((group) => (
             <div key={group.title} className="space-y-4">
@@ -45,43 +45,9 @@ export function LandingFooter({ copy }: LandingFooterProps) {
         </nav>
       </div>
 
-      <div className="mt-6 border-t border-(--landing-border) pt-5 sm:mt-14 sm:pt-10">
-        <div className="grid gap-4 rounded-[1.25rem] border border-(--landing-border) bg-[linear-gradient(180deg,var(--landing-surface-strong),var(--landing-surface))] p-3 shadow-[var(--landing-shadow-soft)] sm:rounded-[2rem] sm:p-5 lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.78fr)] lg:items-center lg:p-6">
-          <div className="max-w-xl space-y-1.5">
-            <p className="text-lg font-medium tracking-[-0.03em] text-(--landing-text)">
-              {copy.newsletter.title}
-            </p>
-            <p className="text-sm leading-5 text-(--landing-text-muted) sm:leading-6">
-              {copy.newsletter.description}
-            </p>
-          </div>
-
-          <form className="space-y-1.5" action="#">
-            <div className="flex flex-col gap-2 rounded-[1.15rem] border border-(--landing-border) bg-(--landing-bg-elevated) p-1.5 sm:flex-row sm:rounded-[1.35rem]">
-              <label className="sr-only" htmlFor="footer-email">
-                Email
-              </label>
-              <input
-                className="min-h-11 flex-1 bg-transparent px-3 text-sm text-(--landing-text) outline-none placeholder:text-(--landing-text-faint)"
-                id="footer-email"
-                name="email"
-                placeholder={copy.newsletter.placeholder}
-                type="email"
-              />
-              <button
-                className="group inline-flex h-11 items-center justify-center gap-2 rounded-[1.05rem] bg-(--landing-button-primary) px-4 text-sm font-medium text-(--landing-button-primary-text) shadow-[var(--landing-button-shadow)] transition hover:shadow-[var(--landing-button-shadow-hover)]"
-                type="submit"
-              >
-                {copy.newsletter.button}
-                <ArrowRight className="size-4 transition duration-300 group-hover:translate-x-0.5" />
-              </button>
-            </div>
-            <p className="px-1 text-[11px] leading-4 text-(--landing-text-faint)">
-              {copy.newsletter.disclaimer}
-            </p>
-          </form>
-        </div>
-      </div>
+      <p className="mt-6 border-t border-(--landing-border) pt-5 text-sm text-(--landing-text-muted) sm:mt-14">
+        {copy.copyright}
+      </p>
     </footer>
   );
 }
