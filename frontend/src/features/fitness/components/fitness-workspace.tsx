@@ -617,7 +617,23 @@ export function FitnessWorkspace({
         module: "fitness",
         route: "/dashboard/fitness",
       });
-      setActiveSession(previousSession);
+      setActiveSession((current) =>
+        current
+          ? {
+              ...current,
+              exercises: current.exercises.map((exercise) =>
+                exercise.id === sessionExerciseId
+                  ? {
+                      ...exercise,
+                      completed: currentExercise.completed,
+                      completedAt: currentExercise.completedAt,
+                    }
+                  : exercise,
+              ),
+              updatedAt: previousSession.updatedAt,
+            }
+          : current,
+      );
       setNotice({
         kind: "error",
         text: getErrorMessage(error, copy.fallbackError),
@@ -652,6 +668,14 @@ export function FitnessWorkspace({
       if (pendingDraftsRef.current[sessionExerciseId] === draft) {
         delete pendingDraftsRef.current[sessionExerciseId];
         delete rollbackSnapshotRef.current[sessionExerciseId];
+      } else {
+        const savedExercise = session.exercises.find(
+          (exercise) => exercise.id === sessionExerciseId,
+        );
+
+        if (savedExercise) {
+          rollbackSnapshotRef.current[sessionExerciseId] = savedExercise;
+        }
       }
 
       setActiveSession(withPendingDrafts(session));
@@ -678,7 +702,13 @@ export function FitnessWorkspace({
             ? {
                 ...current,
                 exercises: current.exercises.map((exercise) =>
-                  exercise.id === sessionExerciseId ? rollbackExercise : exercise,
+                  exercise.id === sessionExerciseId
+                    ? {
+                        ...rollbackExercise,
+                        completed: exercise.completed,
+                        completedAt: exercise.completedAt,
+                      }
+                    : exercise,
                 ),
               }
             : current,
@@ -844,6 +874,7 @@ export function FitnessWorkspace({
         module: "fitness",
         route: "/dashboard/fitness",
       });
+      await flushPendingDrafts(activeSession.id);
       setNotice({
         kind: "error",
         text: getErrorMessage(error, copy.fallbackError),
@@ -1670,7 +1701,10 @@ function WorkoutBuilder({
                             </div>
                           </div>
                         </div>
-                        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                        <fieldset
+                          className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2"
+                          disabled={mutationPending}
+                        >
                           <NumberField
                             label={copy.builder.sets}
                             min={1}
@@ -1709,7 +1743,7 @@ function WorkoutBuilder({
                               formatWeightDraft(item.weight)
                             }
                           />
-                        </div>
+                        </fieldset>
                         {savingSessionExerciseIds.includes(item.id) ? (
                           <p className="mt-3 text-xs font-medium text-[var(--landing-text-muted)]">
                             {copy.session.savingExercise}
@@ -2048,7 +2082,12 @@ function WeightField({
       <span>{label}</span>
       <Input
         inputMode="decimal"
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(event) => {
+          // Digits with one optional decimal separator, so "12kg" never looks saved.
+          if (/^\d*([.,]\d*)?$/.test(event.target.value)) {
+            onChange(event.target.value);
+          }
+        }}
         placeholder="0"
         type="text"
         value={value}
