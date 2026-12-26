@@ -16,7 +16,7 @@ import { ConfirmationModal } from "@/components/ui/confirmation-modal";
 import { Input } from "@/components/ui/input";
 import { MobileSheet } from "@/components/ui/mobile-sheet";
 import { StatusNotice } from "@/components/ui/status-notice";
-import { addDays, toDateKey } from "@/lib/date";
+import { addDays } from "@/lib/date";
 import { focusCopy } from "@/features/focus/content/focus-copy";
 import {
   createStudySessionAction,
@@ -65,11 +65,10 @@ type FocusWorkspaceProps = {
   initialStandaloneFocusSeconds: number;
   initialTodayFocusSeconds: number;
   initialWeekFocusSeconds: number;
+  today: string;
 };
 
-function createDefaultInput(): StudySessionInput {
-  const today = toDateKey(new Date());
-
+function createDefaultInput(today: string): StudySessionInput {
   return {
     description: "",
     difficulty: "medium",
@@ -102,6 +101,7 @@ export function FocusWorkspace({
   initialStandaloneFocusSeconds,
   initialTodayFocusSeconds,
   initialWeekFocusSeconds,
+  today,
 }: FocusWorkspaceProps) {
   const { locale } = useLandingPreferences();
   const copy = focusCopy[locale];
@@ -116,7 +116,7 @@ export function FocusWorkspace({
   const [todayFocusSeconds, setTodayFocusSeconds] = useState(initialTodayFocusSeconds);
   const [weekFocusSeconds, setWeekFocusSeconds] = useState(initialWeekFocusSeconds);
   const [filters, setFilters] = useState<FocusFilters>(defaultFilters);
-  const [input, setInput] = useState<StudySessionInput>(() => createDefaultInput());
+  const [input, setInput] = useState<StudySessionInput>(() => createDefaultInput(today));
   const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
   const [isSavingSession, setIsSavingSession] = useState(false);
   const [isDeletingSession, setIsDeletingSession] = useState(false);
@@ -184,7 +184,7 @@ export function FocusWorkspace({
 
   function clearEditingSession() {
     setEditingSessionId(null);
-    setInput(createDefaultInput());
+    setInput(createDefaultInput(today));
   }
 
   function handleCreateSheetOpenChange(open: boolean) {
