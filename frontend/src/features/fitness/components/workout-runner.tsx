@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Loader2, Minus, Plus } from "lucide-react";
-import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
 import { NumberInput } from "@/components/ui/number-input";
@@ -137,15 +137,18 @@ export function WorkoutRunner({
 
   const setsOf = (exercise: SessionExercise) =>
     Math.max(1, drafts[exercise.id]?.sets ?? exercise.sets ?? 1);
+  // What was marked on this device wins; the saved flag only covers a workout marked elsewhere.
   const doneOf = (exercise: SessionExercise) =>
-    exercise.completed ? setsOf(exercise) : Math.min(progress.done[exercise.id] ?? 0, setsOf(exercise));
+    Math.min(progress.done[exercise.id] ?? (exercise.completed ? setsOf(exercise) : 0), setsOf(exercise));
+  const isDone = (exercise: SessionExercise) => doneOf(exercise) >= setsOf(exercise);
+  const lastMarkRef = useRef(0);
 
   const current =
     exercises.find((exercise) => exercise.id === selectedId) ??
-    exercises.find((exercise) => !exercise.completed) ??
+    exercises.find((exercise) => !isDone(exercise)) ??
     exercises[exercises.length - 1];
   const externalId = current?.externalId ?? null;
-  const completedCount = exercises.filter((exercise) => exercise.completed).length;
+  const completedCount = exercises.filter(isDone).length;
 
   useEffect(() => {
     if (!externalId) {
@@ -222,14 +225,21 @@ export function WorkoutRunner({
   const weightText = draft?.weight ?? (current.weight === null ? "" : String(current.weight));
   const weight = Number(weightText.replace(",", ".")) || 0;
   const saving = savingIds.includes(current.id);
-  const locked = mutationPending || saving;
+  const currentDone = isDone(current);
   const remaining = restEndsAt && now ? Math.max(0, Math.ceil((restEndsAt - now) / 1000)) : 0;
   const resting = remaining > 0;
+  const formatWeight = (value: number) => String(value).replace(".", copy.runner.decimal);
 
   function markSets(next: number) {
+    // A double tap must not mark two sets.
+    if (currentTime() - lastMarkRef.current < 500) {
+      return;
+    }
+
+    lastMarkRef.current = currentTime();
     const exercise = current;
     const pendingWork = exercises.some((item) =>
-      item.id === exercise.id ? next < sets : !item.completed,
+      item.id === exercise.id ? next < sets : !isDone(item),
     );
     const startsRest = next > done && restSeconds > 0 && pendingWork;
 
@@ -247,14 +257,14 @@ export function WorkoutRunner({
     // Stay on this exercise unless its last set was just marked.
     const following =
       next >= sets
-        ? exercises.find((item) => item.id !== exercise.id && !item.completed)
+        ? exercises.find((item) => item.id !== exercise.id && !isDone(item))
         : undefined;
     setSelectedId(following?.id ?? exercise.id);
   }
 
   const rest = resting ? (
-    <div className="flex items-center gap-4 lg:flex-col" role="timer">
-      <div className="w-28 shrink-0 lg:w-full lg:max-w-64 [&_.focus-orbit]:w-full">
+    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 lg:flex-col" role="timer">
+      <div className="w-24 shrink-0 lg:w-full lg:max-w-64 [&_.focus-orbit]:w-full">
         <FocusOrbit
           cycles={Math.min(sets, 8)}
           done={Math.min(done, 8)}
@@ -290,11 +300,17 @@ export function WorkoutRunner({
     </div>
   ) : null;
 
+  function changeSets(value: number) {
+    // Keep what was really done, so raising the number does not mark the new sets.
+    writeProgress(storageKey, { ...progress, done: { ...progress.done, [current.id]: done } });
+    onFieldChange(current.id, "sets", value);
+  }
+
   const steps = instructions && instructions.id === externalId ? instructions.steps : [];
 
   return (
     <section className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)_280px]">
-      <div className="order-2 space-y-4 lg:order-1">
+      <div className="order-2 min-w-0 space-y-4 lg:order-1">
         <div className="hidden break-words lg:block">
           <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
           <p className="mt-1 text-sm text-[var(--landing-text-muted)]">
@@ -310,19 +326,26 @@ export function WorkoutRunner({
                   "flex w-full items-center gap-3 rounded-2xl p-2.5 text-left transition-colors hover:bg-[var(--landing-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--landing-accent-strong)]",
                   item.id === current.id && "bg-[var(--landing-surface-strong)] hover:bg-[var(--landing-surface-strong)]",
                 )}
-                onClick={() => setSelectedId(item.id)}
+                onClick={() => {
+                  setSelectedId(item.id);
+
+                  // On phones the list sits below the exercise it opens.
+                  if (window.innerWidth < 1024) {
+                    window.scrollTo({ top: 0 });
+                  }
+                }}
                 type="button"
               >
                 {media(item, false)}
                 <span className="min-w-0 flex-1 break-words">
                   <span className="block text-sm font-medium">{item.name}</span>
                   <span className="mt-0.5 block text-sm text-[var(--landing-text-muted)]">
-                    {item.completed
+                    {isDone(item)
                       ? copy.runner.completed
                       : copy.runner.setsProgress(doneOf(item), setsOf(item))}
                   </span>
                 </span>
-                {item.completed ? (
+                {isDone(item) ? (
                   <Check aria-hidden="true" className="size-5 shrink-0 text-[var(--landing-accent)]" />
                 ) : null}
               </button>
@@ -384,9 +407,11 @@ export function WorkoutRunner({
                 index < done
                   ? "border-transparent bg-[var(--landing-accent-soft)] text-[var(--landing-accent)]"
                   : "bg-[var(--landing-surface-strong)]",
-                index === done ? "border-[var(--landing-accent-strong)]" : index > done && "border-transparent",
+                index > done && "border-transparent",
               )}
-              disabled={locked}
+              // Inline, because a global rule overrides the border color class.
+              style={index === done ? { borderColor: "var(--landing-accent)" } : undefined}
+              disabled={mutationPending}
               key={index}
               // Tapping the last marked set undoes it.
               onClick={() => markSets(index + 1 === done ? index : index + 1)}
@@ -403,8 +428,8 @@ export function WorkoutRunner({
             copy={copy}
             disabled={mutationPending}
             label={copy.builder.weight}
-            onDecrease={() => onFieldChange(current.id, "weight", String(Math.max(0, weight - 2.5)))}
-            onIncrease={() => onFieldChange(current.id, "weight", String(weight + 2.5))}
+            onDecrease={() => onFieldChange(current.id, "weight", formatWeight(Math.max(0, weight - 2.5)))}
+            onIncrease={() => onFieldChange(current.id, "weight", formatWeight(weight + 2.5))}
           >
             <input
               aria-label={copy.builder.weight}
@@ -442,13 +467,13 @@ export function WorkoutRunner({
 
         <Button
           className="w-full"
-          disabled={locked || current.completed}
+          disabled={mutationPending || currentDone}
           onClick={() => markSets(Math.min(done + 1, sets))}
           size="lg"
           type="button"
         >
           {saving ? <Loader2 className="size-4 animate-spin" /> : null}
-          {current.completed ? copy.runner.completed : copy.runner.finishSet(Math.min(done + 1, sets))}
+          {currentDone ? copy.runner.completed : copy.runner.finishSet(Math.min(done + 1, sets))}
         </Button>
         {notice}
         {saving ? (
@@ -463,8 +488,9 @@ export function WorkoutRunner({
               <span>{copy.builder.sets}</span>
               <NumberInput
                 key={current.id}
+                max={100}
                 min={1}
-                onValueChange={(value) => onFieldChange(current.id, "sets", value)}
+                onValueChange={changeSets}
                 value={sets}
               />
             </label>
@@ -472,6 +498,7 @@ export function WorkoutRunner({
               <span>{copy.builder.rest}</span>
               <NumberInput
                 key={current.id}
+                max={86400}
                 min={0}
                 onValueChange={(value) => onFieldChange(current.id, "restSeconds", value)}
                 value={restSeconds}
@@ -540,7 +567,7 @@ function Adjuster({
   onIncrease: () => void;
 }) {
   const buttonClass =
-    "flex size-11 shrink-0 items-center justify-center rounded-xl text-[var(--landing-text-muted)] hover:text-[var(--landing-text)] disabled:opacity-40";
+    "flex h-11 w-9 shrink-0 sm:w-11 items-center justify-center rounded-xl text-[var(--landing-text-muted)] hover:text-[var(--landing-text)] disabled:opacity-40";
 
   return (
     <div className="min-w-0 space-y-2">

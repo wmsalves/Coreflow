@@ -860,6 +860,7 @@ export function FitnessWorkspace({
       setLogs((currentLogs) => [workoutLog, ...currentLogs]);
       setActiveSession(null);
       setNotice({ kind: "success", text: copy.session.finished });
+      window.scrollTo({ top: 0 });
       trackEvent(analyticsEvents.workoutCompleted, {
         completed_exercises: completedExercises,
         total_exercises: workoutLog.exercises.length,
@@ -899,6 +900,7 @@ export function FitnessWorkspace({
       pendingDraftsRef.current = {};
       setActiveSession(null);
       setNotice({ kind: "success", text: copy.session.cancelled });
+      window.scrollTo({ top: 0 });
     } catch (error) {
       captureClientError(error, {
         action: "cancel_workout_session",

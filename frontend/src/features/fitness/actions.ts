@@ -477,9 +477,13 @@ export async function finishWorkoutSessionAction(
 
   const logId = await createWorkoutLogWithExercises({
     planId: session.workoutPlanId,
-    sourceExercises: session.exercises.map((exercise) => ({
+    sourceExercises: session.exercises.map((exercise) => {
+      const sets = exercise.sets ?? 1;
+      const done = setsDone ? clampInteger(setsDone[exercise.id] ?? 0, 0, sets) : undefined;
+
+      return {
       bodyPart: exercise.bodyPart,
-      completed: exercise.completed,
+      completed: done === undefined ? exercise.completed : done >= sets,
       completedAt: exercise.completedAt,
       equipment: exercise.equipment,
       exerciseId: exercise.exerciseId,
@@ -491,14 +495,13 @@ export async function finishWorkoutSessionAction(
       reps: exercise.reps,
       restSeconds: exercise.restSeconds,
       sets: exercise.sets,
-      setsCompleted: setsDone
-        ? clampInteger(setsDone[exercise.id] ?? 0, 0, exercise.sets ?? 100)
-        : undefined,
+      setsCompleted: done,
       sortOrder: exercise.sortOrder,
       target: exercise.target,
       videoUrl: exercise.videoUrl,
       weight: exercise.weight,
-    })),
+      };
+    }),
     supabase,
     userId: user.id,
   });

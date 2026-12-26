@@ -341,6 +341,7 @@ export const dashboardCopy = {
       runner: {
         adjust: "Adjust sets and rest",
         completed: "Completed",
+        decimal: ".",
         exercisesDone: (done: number, total: number) => `${done} of ${total} exercises`,
         finishSet: (set: number) => `Finish set ${set}`,
         howTo: "How to do it",
@@ -738,6 +739,7 @@ export const dashboardCopy = {
       runner: {
         adjust: "Ajustar séries e descanso",
         completed: "Concluído",
+        decimal: ",",
         exercisesDone: (done: number, total: number) => `${done} de ${total} exercícios`,
         finishSet: (set: number) => `Concluir série ${set}`,
         howTo: "Como fazer",
