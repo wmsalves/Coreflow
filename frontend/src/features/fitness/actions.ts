@@ -86,6 +86,7 @@ async function createWorkoutLogWithExercises(input: {
     reps: number | null;
     restSeconds: number | null;
     sets: number | null;
+    setsCompleted?: number;
     sortOrder: number | null;
     target: string | null;
     videoUrl: string | null;
@@ -126,7 +127,7 @@ async function createWorkoutLogWithExercises(input: {
         order_index: exercise.sortOrder ?? index + 1,
         reps_completed: exercise.reps,
         rest_seconds: exercise.restSeconds,
-        sets_completed: exercise.sets,
+        sets_completed: exercise.setsCompleted ?? exercise.sets,
         target: exercise.target,
         user_id: input.userId,
         video_url: exercise.videoUrl,
@@ -458,7 +459,10 @@ export async function cancelWorkoutSessionAction(sessionId: string): Promise<voi
   revalidateFitnessViews();
 }
 
-export async function finishWorkoutSessionAction(sessionId: string): Promise<WorkoutLog> {
+export async function finishWorkoutSessionAction(
+  sessionId: string,
+  setsDone?: Record<string, number>,
+): Promise<WorkoutLog> {
   const user = await requireUser();
   const supabase = await createServerSupabaseClient();
   const session = await getWorkoutSessionById(user.id, sessionId);
@@ -473,9 +477,13 @@ export async function finishWorkoutSessionAction(sessionId: string): Promise<Wor
 
   const logId = await createWorkoutLogWithExercises({
     planId: session.workoutPlanId,
-    sourceExercises: session.exercises.map((exercise) => ({
+    sourceExercises: session.exercises.map((exercise) => {
+      const sets = exercise.sets ?? 1;
+      const done = setsDone ? clampInteger(setsDone[exercise.id] ?? 0, 0, sets) : undefined;
+
+      return {
       bodyPart: exercise.bodyPart,
-      completed: exercise.completed,
+      completed: done === undefined ? exercise.completed : done >= sets,
       completedAt: exercise.completedAt,
       equipment: exercise.equipment,
       exerciseId: exercise.exerciseId,
@@ -487,11 +495,13 @@ export async function finishWorkoutSessionAction(sessionId: string): Promise<Wor
       reps: exercise.reps,
       restSeconds: exercise.restSeconds,
       sets: exercise.sets,
+      setsCompleted: done,
       sortOrder: exercise.sortOrder,
       target: exercise.target,
       videoUrl: exercise.videoUrl,
       weight: exercise.weight,
-    })),
+      };
+    }),
     supabase,
     userId: user.id,
   });
