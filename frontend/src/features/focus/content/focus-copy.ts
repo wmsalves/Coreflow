@@ -218,7 +218,7 @@ export const focusCopy = {
       startLabel: "Data inicial",
       dueLabel: "Data limite",
       difficultyLabel: "Dificuldade",
-      importanceLabel: "Importancia",
+      importanceLabel: "Importância",
     },
     list: {
       title: "Sessões de estudo",
@@ -241,7 +241,7 @@ export const focusCopy = {
       filters: {
         status: "Status",
         difficulty: "Dificuldade",
-        importance: "Importancia",
+        importance: "Importância",
         all: "Todos",
       },
       estimated: (minutes: number) => `${minutes} min planejados`,
@@ -250,7 +250,7 @@ export const focusCopy = {
       dateRange: (start: string, due: string) => `${start} até ${due}`,
       completedAt: (value: string) => `Concluído ${value}`,
       freeFocus: "Foco livre",
-      runCount: (count: number) => `${count} execucoes salvas`,
+      runCount: (count: number) => `${count} execuções salvas`,
     },
     pomodoro: {
       title: "Timer de execução",
@@ -284,7 +284,7 @@ export const focusCopy = {
     },
     levels: {
       low: "Baixa",
-      medium: "Media",
+      medium: "Média",
       high: "Alta",
     },
     status: {
