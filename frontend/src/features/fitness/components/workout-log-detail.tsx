@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { dashboardCopy } from "@/features/dashboard/content/dashboard-copy";
 import type { WorkoutLog } from "@/features/fitness/types";
 import { useLandingPreferences } from "@/features/landing/hooks/use-landing-preferences";
+import { useLocalDate } from "@/lib/use-local-date";
 import { cn } from "@/lib/utils";
 
 type WorkoutLogDetailProps = {
@@ -59,6 +60,7 @@ function WorkoutLogMedia({
 
 export function WorkoutLogDetail({ log }: WorkoutLogDetailProps) {
   const { locale } = useLandingPreferences();
+  const formatDate = useLocalDate(locale);
   const copy = dashboardCopy[locale].fitness;
   const commonCopy = dashboardCopy[locale].common;
 
@@ -94,7 +96,7 @@ export function WorkoutLogDetail({ log }: WorkoutLogDetailProps) {
             {log.workoutName ?? copy.builder.noWorkout}
           </h1>
           <p className="text-sm leading-6 text-[var(--landing-text-muted)] sm:text-base sm:leading-7">
-            {copy.logs.completedAt(new Date(log.completedAt).toLocaleString())}
+            {copy.logs.completedAt(formatDate(log.completedAt))}
           </p>
         </div>
       </section>
@@ -107,7 +109,7 @@ export function WorkoutLogDetail({ log }: WorkoutLogDetailProps) {
         <SummaryCard label={copy.detail.completedLabel} value={completedCount} />
         <SummaryCard label={copy.detail.skippedLabel} value={skippedCount} />
         <SummaryCard
-          label={copy.logs.completedAt(new Date(log.completedAt).toLocaleDateString())}
+          label={copy.logs.completedAt(formatDate(log.completedAt, "date"))}
           value={
             log.durationMinutes !== null
               ? copy.detail.duration(log.durationMinutes)
