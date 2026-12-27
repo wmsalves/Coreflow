@@ -608,10 +608,89 @@ body:has(.app-theme) {
     opacity 0.08s linear 0.16s;
 }
 
+/* The timer arc moves between one second and the next, closes, then leaves the loop done. */
+svg[data-fade] .orbit-loop {
+  stroke-dashoffset: 0;
+  transition: opacity 0.4s linear;
+}
+
+.orbit-timer {
+  transition: opacity 0.4s linear;
+}
+
+.orbit-timer[data-paused="true"] {
+  opacity: 0.45;
+}
+
+.orbit-arc,
+.orbit-break {
+  opacity: 0;
+  transition: opacity 0.2s linear;
+}
+
+.orbit-arc[data-state="active"] {
+  opacity: 1;
+  transition:
+    stroke-dasharray 1s linear,
+    opacity 0.4s linear;
+}
+
+.orbit-arc[data-state="closed"] {
+  transition:
+    stroke-dasharray 0.4s ease-out,
+    opacity 0.5s linear 0.4s;
+}
+
+.orbit-break[data-state="active"] {
+  opacity: 1;
+  transition:
+    stroke-dasharray 1s linear,
+    opacity 0.4s linear 0.9s;
+}
+
+.set-marker {
+  transition:
+    translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+    width 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.rest-in {
+  animation: rest-in 0.3s ease-out;
+}
+
+/* The button asks for attention once when the rest is over. */
+.rest-call {
+  animation: rest-call 0.7s ease-in-out 1;
+}
+
+@keyframes rest-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+@keyframes rest-call {
+  40% {
+    scale: 1.04;
+    box-shadow: 0 0 0 0.5rem color-mix(in srgb, var(--landing-accent) 35%, transparent);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .orbit-loop,
-  .orbit-loop[data-done="false"] {
+  .orbit-loop[data-done="false"],
+  svg[data-fade] .orbit-loop,
+  .orbit-timer,
+  .orbit-arc[data-state],
+  .orbit-break[data-state],
+  .set-marker {
     transition: none;
+  }
+
+  .rest-in,
+  .rest-call {
+    animation: none;
   }
 }
 

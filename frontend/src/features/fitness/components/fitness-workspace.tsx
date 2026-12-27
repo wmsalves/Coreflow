@@ -939,7 +939,7 @@ export function FitnessWorkspace({
           exercises={activeSessionExercises}
           finishing={pendingMutation?.type === "finish-workout"}
           logs={logs}
-          media={(item, large) => (
+          media={(item, large, still) => (
             <ExerciseMedia
               className={
                 large
@@ -949,7 +949,8 @@ export function FitnessWorkspace({
               exercise={item}
               key={item.id}
               large={large}
-              mode={large ? "detail" : "thumbnail"}
+              // The exercise stops while the person rests.
+              mode={large && !(still && item.imageUrl) ? "detail" : "thumbnail"}
             />
           )}
           mutationPending={isMutating}

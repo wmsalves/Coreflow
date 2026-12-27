@@ -173,8 +173,12 @@ export function PomodoroPanel({
         <FocusOrbit
           cycles={timer.settings.cycles}
           done={doneLoops}
+          emptying={inFocus || timer.phase === "complete" ? undefined : 100 - timer.progress}
+          fadeDone
           key={timer.restored ? "live" : "restoring"}
+          paused={!timer.isRunning && timer.phase !== "complete"}
           progress={inFocus ? timer.progress : 0}
+          savedDone={doneLoops}
         >
           <p className="text-sm text-[var(--landing-text-muted)]">
             {inFocus ? copy.pomodoro.focusCycle(timer.cycle, timer.settings.cycles) : copy.pomodoro.phase[timer.phase]}
