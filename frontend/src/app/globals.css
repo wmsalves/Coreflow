@@ -591,6 +591,30 @@ body:has(.app-theme) {
   height: 100%;
 }
 
+/* A done loop draws itself; undoing it is quick and quiet. */
+.orbit-loop {
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: 0;
+  transition:
+    stroke-dashoffset 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.12s linear;
+}
+
+.orbit-loop[data-done="false"] {
+  stroke-dashoffset: 100;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 0.2s ease-in,
+    opacity 0.08s linear 0.16s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-loop,
+  .orbit-loop[data-done="false"] {
+    transition: none;
+  }
+}
+
 .focus-clock {
   margin: 0.5rem 0;
   font-size: clamp(3.5rem, 11dvh, 6.25rem);

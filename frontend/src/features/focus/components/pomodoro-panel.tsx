@@ -169,7 +169,13 @@ export function PomodoroPanel({
     <div className="grid items-end gap-8 lg:grid-cols-[280px_minmax(0,1fr)_220px]">
       <section className="order-1 flex min-w-0 flex-col items-center gap-5 text-center lg:order-2">
         {notice}
-        <FocusOrbit cycles={timer.settings.cycles} done={doneLoops} progress={inFocus ? timer.progress : 0}>
+        {/* A new orbit once the stored timer is read: loops done earlier do not draw again. */}
+        <FocusOrbit
+          cycles={timer.settings.cycles}
+          done={doneLoops}
+          key={timer.restored ? "live" : "restoring"}
+          progress={inFocus ? timer.progress : 0}
+        >
           <p className="text-sm text-[var(--landing-text-muted)]">
             {inFocus ? copy.pomodoro.focusCycle(timer.cycle, timer.settings.cycles) : copy.pomodoro.phase[timer.phase]}
           </p>

@@ -20,10 +20,14 @@ export function HabitDetail({
   copy,
   habit,
   onClose,
+  onToggle,
+  savedDone,
 }: {
   copy: HabitsCopy;
   habit: HabitOverviewItem;
   onClose: () => void;
+  onToggle: (done: boolean) => void;
+  savedDone: number;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [state, deleteAction, deleting] = useActionState(deleteHabitAction, initialState);
@@ -66,6 +70,7 @@ export function HabitDetail({
               contentClassName="absolute inset-0 grid place-items-center"
               cycles={habit.frequencyPerWeek}
               done={Math.min(habit.completionsThisWeek, habit.frequencyPerWeek)}
+              savedDone={savedDone}
               strokeWidth={9}
             >
               <p className="max-w-[60%] text-center text-lg leading-tight">
@@ -90,6 +95,7 @@ export function HabitDetail({
             className="h-12 w-full rounded-full bg-[var(--landing-surface-strong)] text-sm font-medium"
             formClassName="min-w-0 flex-1"
             habit={habit}
+            onToggle={onToggle}
           >
             {habit.completedToday ? copy.undoToday : copy.markTodayShort}
           </HabitToggle>

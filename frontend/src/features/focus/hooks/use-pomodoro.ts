@@ -46,6 +46,8 @@ export function usePomodoro(storageKey: string, initialSettings: PomodoroSetting
     settings: initialSettings,
     state: createInitialState(initialSettings),
   }));
+  // False until the stored timer was read, so that the page can tell that apart from progress.
+  const [restored, setRestored] = useState(false);
   const dataRef = useRef(data);
   const { settings, state: timerState } = data;
 
@@ -57,6 +59,7 @@ export function usePomodoro(storageKey: string, initialSettings: PomodoroSetting
   // save that finished after this panel was opened again.
   useEffect(() => {
     function adopt() {
+      setRestored(true);
       const stored = readStored(storageKey);
 
       if (stored) {
@@ -193,6 +196,7 @@ export function usePomodoro(storageKey: string, initialSettings: PomodoroSetting
     progress,
     remainingSeconds: timerState.remainingSeconds,
     reset,
+    restored,
     sessionId: timerState.sessionId,
     settings,
     start,

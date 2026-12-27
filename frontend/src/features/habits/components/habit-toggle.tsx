@@ -1,17 +1,33 @@
 "use client";
 
 import { useActionState, type ReactNode } from "react";
-import { useFormStatus } from "react-dom";
+import { unstable_rethrow } from "next/navigation";
 import { StatusNotice } from "@/components/ui/status-notice";
+import { dashboardCopy } from "@/features/dashboard/content/dashboard-copy";
 import { toggleHabitCompletionAction, type HabitActionState } from "@/features/habits/actions";
 import type { HabitOverviewItem } from "@/features/habits/queries";
+import { useLandingPreferences } from "@/features/landing/hooks/use-landing-preferences";
 import { cn } from "@/lib/utils";
 
-const initialState: HabitActionState = { error: null, success: false };
+type ToggleState = HabitActionState & { unreachable?: boolean };
+
+const initialState: ToggleState = { error: null, success: false };
+
+/** Without a connection the call itself fails. That must not take the whole page down. */
+async function saveToggle(previous: ToggleState, formData: FormData): Promise<ToggleState> {
+  try {
+    return await toggleHabitCompletionAction(previous, formData);
+  } catch (error) {
+    // Redirects, such as an expired sign-in, stay with Next.
+    unstable_rethrow(error);
+    return { error: null, success: false, unreachable: true };
+  }
+}
 
 /**
  * Marks or undoes today for one habit. `layout` places the button inside the form,
- * so an error shows below the whole block instead of on top of it.
+ * so an error shows below the whole block instead of on top of it. `onToggle` shows
+ * the new state at once; React drops it again if the save fails.
  */
 export function HabitToggle({
   children,
@@ -20,6 +36,7 @@ export function HabitToggle({
   habit,
   label,
   layout = (button) => button,
+  onToggle,
 }: {
   children: ReactNode;
   className?: string;
@@ -28,20 +45,33 @@ export function HabitToggle({
   /** Fixed name for an icon button; its pressed state says whether today is done. */
   label?: string;
   layout?: (button: ReactNode) => ReactNode;
+  onToggle: (done: boolean) => void;
 }) {
-  const [state, formAction] = useActionState(toggleHabitCompletionAction, initialState);
+  const [state, formAction, pending] = useActionState(saveToggle, initialState);
+  const { locale } = useLandingPreferences();
+  const error = state.unreachable ? dashboardCopy[locale].habits.saveFailed : state.error;
+
+  function toggle(formData: FormData) {
+    onToggle(!habit.completedToday);
+    formAction(formData);
+  }
 
   return (
-    <form action={formAction} className={formClassName}>
+    <form action={toggle} className={formClassName}>
       <input name="habitId" type="hidden" value={habit.id} />
       {layout(
-        <ToggleButton className={className} label={label} pressed={label ? habit.completedToday : undefined}>
+        <ToggleButton
+          className={className}
+          label={label}
+          pending={pending}
+          pressed={label ? habit.completedToday : undefined}
+        >
           {children}
         </ToggleButton>,
       )}
-      {state.error ? (
+      {error ? (
         <StatusNotice className="mt-2 w-full break-words" variant="error">
-          {state.error}
+          {error}
         </StatusNotice>
       ) : null}
     </form>
@@ -52,15 +82,15 @@ function ToggleButton({
   children,
   className,
   label,
+  pending,
   pressed,
 }: {
   children: ReactNode;
   className?: string;
   label?: string;
+  pending: boolean;
   pressed?: boolean;
 }) {
-  const { pending } = useFormStatus();
-
   // aria-disabled instead of disabled, so keyboard focus stays on the button.
   return (
     <button
@@ -68,7 +98,7 @@ function ToggleButton({
       aria-label={label}
       aria-pressed={pressed}
       className={cn(
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--landing-bg)] aria-disabled:opacity-55",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--landing-bg)]",
         className,
       )}
       onClick={(event) => {

@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 
 /** The Coreflow mark as progress: one loop for each cycle or goal day. */
 export function FocusOrbit({
@@ -8,6 +8,7 @@ export function FocusOrbit({
   cycles,
   done,
   progress = 0,
+  savedDone,
   strokeWidth = 7,
 }: {
   children: ReactNode;
@@ -17,9 +18,29 @@ export function FocusOrbit({
   done: number;
   /** 0 to 100 of the running focus period; 0 when none is running. */
   progress?: number;
+  /** Saved value of `done`. When given, the orbit turns once as the last loop is saved. */
+  savedDone?: number;
   strokeWidth?: number;
 }) {
   const id = useId();
+  const svgRef = useRef<SVGSVGElement>(null);
+  const previousSaved = useRef(savedDone);
+
+  useEffect(() => {
+    const before = previousSaved.current;
+    previousSaved.current = savedDone;
+
+    if (before === undefined || savedDone === undefined || before >= cycles || savedDone < cycles) {
+      return;
+    }
+
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      svgRef.current?.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], {
+        duration: 1300,
+        easing: "cubic-bezier(.5,0,.1,1)",
+      });
+    }
+  }, [cycles, savedDone]);
   const loops = Array.from({ length: cycles }, (_, index) => {
     const angle = -90 + (index * 360) / cycles;
     const radians = (angle * Math.PI) / 180;
@@ -39,7 +60,7 @@ export function FocusOrbit({
 
   return (
     <div className={className}>
-      <svg aria-hidden="true" viewBox="0 0 400 400">
+      <svg aria-hidden="true" ref={svgRef} viewBox="0 0 400 400">
         <defs>
           <linearGradient id={`${id}a`}>
             <stop stopColor="var(--orbit-1)" />
@@ -52,25 +73,30 @@ export function FocusOrbit({
             <stop offset="1" stopColor="var(--orbit-1)" />
           </linearGradient>
         </defs>
-        {loops.map((loop, index) =>
-          index < done ? null : (
-            <ellipse key={index} {...loop} stroke="var(--orbit-track)" strokeWidth={strokeWidth} />
-          ),
-        )}
-        {loops.map((loop, index) =>
-          index < done ? (
-            <ellipse key={index} {...loop} stroke={`url(#${id}${index % 2 ? "b" : "a"})`} strokeWidth={strokeWidth} />
-          ) : index === done && progress > 0 ? (
-            <ellipse
-              key={index}
-              {...loop}
-              pathLength={100}
-              stroke="var(--landing-accent)"
-              strokeDasharray={`${progress} 100`}
-              strokeWidth={strokeWidth + 2.5}
-            />
-          ) : null,
-        )}
+        {loops.map((loop, index) => (
+          <ellipse key={index} {...loop} stroke="var(--orbit-track)" strokeWidth={strokeWidth} />
+        ))}
+        {/* Always in the page, so that a loop can draw itself when it is done. */}
+        {loops.map((loop, index) => (
+          <ellipse
+            key={index}
+            {...loop}
+            className="orbit-loop"
+            data-done={index < done}
+            pathLength={100}
+            stroke={`url(#${id}${index % 2 ? "b" : "a"})`}
+            strokeWidth={strokeWidth}
+          />
+        ))}
+        {done < cycles && progress > 0 ? (
+          <ellipse
+            {...loops[done]}
+            pathLength={100}
+            stroke="var(--landing-accent)"
+            strokeDasharray={`${progress} 100`}
+            strokeWidth={strokeWidth + 2.5}
+          />
+        ) : null}
       </svg>
       <div className={contentClassName}>{children}</div>
     </div>
