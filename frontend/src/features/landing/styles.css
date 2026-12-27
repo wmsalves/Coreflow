@@ -67,7 +67,7 @@
   background: linear-gradient(
     180deg,
     rgba(255, 255, 255, 0.74),
-    rgba(255, 249, 242, 0.3) 22%,
+    rgba(255, 255, 255, 0.3) 22%,
     rgba(255, 255, 255, 0.08)
   );
   opacity: 0.96;
@@ -84,7 +84,7 @@
       180deg,
       rgba(255, 255, 255, 0.2),
       transparent 26%,
-      rgba(244, 188, 146, 0.045)
+      rgba(70, 83, 210, 0.04)
     );
   mix-blend-mode: normal;
   opacity: 0.48;

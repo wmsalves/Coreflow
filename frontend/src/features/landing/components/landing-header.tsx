@@ -42,17 +42,13 @@ export function LandingHeader({
   };
 
   return (
-    <div className="fixed inset-x-0 top-3 z-40 px-3 sm:top-4 sm:px-4">
-      <header
-        className={cn(
-          "relative mx-auto max-w-7xl overflow-visible rounded-[1.55rem] border px-4 py-3 backdrop-blur-2xl transition duration-300 sm:px-5 lg:px-6",
-          scrolled
-            ? "border-(--landing-border-strong) bg-(--landing-header) shadow-[var(--landing-header-shadow-scrolled)]"
-            : "border-(--landing-border) bg-(--landing-header) shadow-[var(--landing-header-shadow)]",
-        )}
-      >
-        <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[1.55rem] bg-[var(--landing-header-gloss)] opacity-90" />
-
+    <header
+      className={cn(
+        "fixed inset-x-0 top-0 z-40 bg-(--landing-bg) px-4 pt-[env(safe-area-inset-top)] sm:px-6 lg:px-8",
+        scrolled && "border-b border-(--landing-border-strong)",
+      )}
+    >
+      <div className="mx-auto max-w-7xl py-3 lg:py-5">
         <div className="relative grid grid-cols-[auto_1fr_auto] items-center gap-2 lg:hidden">
           <CoreflowLogo
             className="gap-0"
@@ -116,7 +112,7 @@ export function LandingHeader({
               {copy.nav.map((item) => (
                 <Link
                   key={item.href}
-                  className="inline-flex h-8 items-center justify-center rounded-full px-3 text-[12.5px] text-(--landing-text-faint) transition hover:bg-(--landing-surface) hover:text-(--landing-text)"
+                  className="inline-flex h-10 items-center justify-center rounded-full px-4 text-sm text-(--landing-text-muted) transition hover:bg-(--landing-surface-strong) hover:text-(--landing-text)"
                   href={item.href}
                 >
                   {item.label}
@@ -140,8 +136,8 @@ export function LandingHeader({
             <HeaderAccountActions copy={accountCopy} userEmail={userEmail} />
           </div>
         </div>
-      </header>
-    </div>
+      </div>
+    </header>
   );
 }
 
