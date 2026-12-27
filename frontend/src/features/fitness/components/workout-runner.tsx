@@ -192,9 +192,11 @@ export function WorkoutRunner({
 
       if (time >= restEndsAt) {
         // Only buzz when the rest ends while the person is here.
+        keepFocus();
         if (time - restEndsAt < 2000) {
+          // The finish button comes back where Skip was: a late tap on Skip must not mark a set.
+          lastMarkRef.current = currentTime();
           navigator.vibrate?.(300);
-          keepFocus();
           setRestOver(true);
         }
         writeProgress(storageKey, { ...parseProgress(readRaw(storageKey)), restEndsAt: null });
@@ -324,6 +326,8 @@ export function WorkoutRunner({
               return;
             }
 
+            // The finish button comes back here: the second tap must not mark a set.
+            lastMarkRef.current = currentTime();
             keepFocus();
             writeProgress(storageKey, { ...progress, restEndsAt: null });
           }}

@@ -628,6 +628,13 @@ svg[data-fade] .orbit-loop {
   transition: opacity 0.2s linear;
 }
 
+/* The emptied break ring stays empty while it fades out. */
+.orbit-break {
+  transition:
+    stroke-dasharray 0s linear 0.2s,
+    opacity 0.2s linear;
+}
+
 .orbit-arc[data-state="active"] {
   opacity: 1;
   transition:
