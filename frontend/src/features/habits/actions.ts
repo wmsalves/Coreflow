@@ -73,6 +73,8 @@ export async function toggleHabitCompletionAction(
 
   try {
     const habitId = getRequiredString(formData, "habitId");
+    // The wanted state, not a flip: sending it twice gives the same result.
+    const done = getRequiredString(formData, "done") === "true";
     const today = toDateKey(new Date(), await getTimeZone());
 
     const { data: existingLog, error: existingLogError } = await supabase
@@ -87,7 +89,7 @@ export async function toggleHabitCompletionAction(
       throw new Error(existingLogError.message);
     }
 
-    if (existingLog) {
+    if (existingLog && !done) {
       const { error } = await supabase
         .from("habit_logs")
         .delete()
@@ -97,7 +99,7 @@ export async function toggleHabitCompletionAction(
       if (error) {
         throw new Error(error.message);
       }
-    } else {
+    } else if (!existingLog && done) {
       const { error } = await supabase.from("habit_logs").insert({
         completed_on: today,
         habit_id: habitId,
