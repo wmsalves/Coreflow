@@ -1,99 +1,49 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import type { CSSProperties } from "react";
-import { useRef } from "react";
-import { landingCopy } from "@/features/landing/content/landing-copy";
+import { LandingFooter } from "@/features/landing/components/landing-footer";
 import { LandingHeader } from "@/features/landing/components/landing-header";
+import { FaqSection } from "@/features/landing/components/sections/faq-section";
+import { FinalCtaSection } from "@/features/landing/components/sections/final-cta-section";
+import { FocusSection } from "@/features/landing/components/sections/focus-section";
+import { HabitsSection } from "@/features/landing/components/sections/habits-section";
 import { HeroSection } from "@/features/landing/components/sections/hero-section";
-import { useLandingCardMotion } from "@/features/landing/hooks/use-landing-card-motion";
+import { TrainingSection } from "@/features/landing/components/sections/training-section";
+import { landingCopy } from "@/features/landing/content/landing-copy";
 import { useLandingHeaderScroll } from "@/features/landing/hooks/use-landing-header-scroll";
 import { useLandingPreferences } from "@/features/landing/hooks/use-landing-preferences";
-import { useLandingPreviewMotion } from "@/features/landing/hooks/use-landing-preview-motion";
-import { useLandingReveal } from "@/features/landing/hooks/use-landing-reveal";
 import { appThemeStyle } from "@/features/landing/lib/app-theme";
 
-const ProblemSection = dynamic(() =>
-  import("@/features/landing/components/sections/problem-section").then(
-    (mod) => mod.ProblemSection,
-  ),
-);
-const SolutionSection = dynamic(() =>
-  import("@/features/landing/components/sections/solution-section").then(
-    (mod) => mod.SolutionSection,
-  ),
-);
-const PillarsSection = dynamic(() =>
-  import("@/features/landing/components/sections/pillars-section").then(
-    (mod) => mod.PillarsSection,
-  ),
-);
-const DailyFlowSection = dynamic(() =>
-  import("@/features/landing/components/sections/daily-flow-section").then(
-    (mod) => mod.DailyFlowSection,
-  ),
-);
-const FinalCtaSection = dynamic(() =>
-  import("@/features/landing/components/sections/final-cta-section").then(
-    (mod) => mod.FinalCtaSection,
-  ),
-);
-const LandingFooter = dynamic(() =>
-  import("@/features/landing/components/landing-footer").then(
-    (mod) => mod.LandingFooter,
-  ),
-);
-
-type LandingPageProps = {
-  userEmail: string | null;
-};
-
-export function LandingPage({ userEmail }: LandingPageProps) {
+export function LandingPage({ userEmail }: { userEmail: string | null }) {
   const { locale, setLocale, setTheme, theme } = useLandingPreferences();
   const isScrolled = useLandingHeaderScroll();
-  const mainRef = useRef<HTMLElement>(null);
-  const previewRef = useRef<HTMLDivElement>(null);
-
-  useLandingReveal(locale, theme);
-  useLandingCardMotion();
-  useLandingPreviewMotion(previewRef);
-
   const copy = landingCopy[locale];
-  const heroHeadlineStyle = {
-    maxWidth: locale === "pt-BR" ? "12.5ch" : "12ch",
-  } satisfies CSSProperties;
+  const signedIn = Boolean(userEmail);
 
   return (
-    <main
-      ref={mainRef}
-      className="app-theme relative min-h-screen overflow-x-hidden bg-(--landing-bg) text-(--landing-text)"
+    <div
+      className="app-theme min-h-screen overflow-x-clip bg-(--landing-bg) pt-20 text-(--landing-text) lg:pt-24"
       data-theme={theme}
       style={appThemeStyle(theme)}
     >
-      <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col px-4 pb-16 pt-24 sm:px-6 sm:pb-20 sm:pt-32 lg:px-8 lg:pt-32">
-        <LandingHeader
-          controls={copy.controls}
-          copy={copy.header}
-          locale={locale}
-          onLocaleChange={setLocale}
-          onThemeChange={setTheme}
-          scrolled={isScrolled}
-          theme={theme}
-          userEmail={userEmail}
-        />
-
-        <HeroSection
-          copy={copy}
-          heroHeadlineStyle={heroHeadlineStyle}
-          previewRef={previewRef}
-        />
-        <ProblemSection copy={copy.problem} />
-        <SolutionSection copy={copy.solution} />
-        <PillarsSection copy={copy.pillars} />
-        <DailyFlowSection copy={copy.workflow} />
-        <FinalCtaSection copy={copy.finalCta} />
-        <LandingFooter copy={copy.footer} />
-      </div>
-    </main>
+      <LandingHeader
+        controls={copy.controls}
+        copy={copy.header}
+        locale={locale}
+        onLocaleChange={setLocale}
+        onThemeChange={setTheme}
+        scrolled={isScrolled}
+        theme={theme}
+        userEmail={userEmail}
+      />
+      <main>
+        <HeroSection copy={copy} signedIn={signedIn} />
+        <HabitsSection copy={copy} />
+        <FocusSection copy={copy} />
+        <TrainingSection copy={copy} />
+        <FaqSection copy={copy} />
+        <FinalCtaSection copy={copy} signedIn={signedIn} />
+      </main>
+      <LandingFooter copy={copy} />
+    </div>
   );
 }

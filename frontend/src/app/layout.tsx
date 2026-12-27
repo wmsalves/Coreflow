@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   metadataBase: siteUrl,
   applicationName: "Coreflow",
   title: "Coreflow",
-  description: "A personal execution system for disciplined people.",
+  description: "Habits, focus and training in one place.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
@@ -71,7 +71,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Coreflow",
-    description: "Run habits, deep work, and training from one execution system.",
+    description: "Habits, focus and training in one place.",
     url: "/",
     siteName: "Coreflow",
     type: "website",
@@ -80,18 +80,18 @@ export const metadata: Metadata = {
         url: brandAssets.openGraph,
         width: 1200,
         height: 630,
-        alt: "Coreflow - Personal execution system for disciplined people.",
+        alt: "Coreflow - Habits, focus and training in one place.",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Coreflow",
-    description: "Run habits, deep work, and training from one execution system.",
+    description: "Habits, focus and training in one place.",
     images: [
       {
         url: brandAssets.openGraph,
-        alt: "Coreflow - Personal execution system for disciplined people.",
+        alt: "Coreflow - Habits, focus and training in one place.",
       },
     ],
   },

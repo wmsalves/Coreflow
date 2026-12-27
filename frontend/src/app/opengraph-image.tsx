@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-export const alt = "Coreflow - Personal execution system for disciplined people.";
+export const alt = "Coreflow - Habits, focus and training in one place.";
 export const size = {
   height: 630,
   width: 1200,
@@ -19,8 +19,7 @@ export default async function Image() {
       <div
         style={{
           alignItems: "stretch",
-          background:
-            "radial-gradient(circle at 16% 24%, rgba(116,132,255,0.28), transparent 29%), radial-gradient(circle at 84% 18%, rgba(255,176,109,0.18), transparent 28%), radial-gradient(circle at 78% 88%, rgba(255,208,169,0.12), transparent 32%), #05070b",
+          background: "#0f1015",
           color: "#f7f8fb",
           display: "flex",
           fontFamily:
@@ -46,19 +45,6 @@ export default async function Image() {
             width: "100%",
           }}
         >
-          <div
-            style={{
-              background:
-                "linear-gradient(180deg, rgba(255,255,255,0.065), rgba(255,255,255,0.018))",
-              display: "flex",
-              height: "100%",
-              left: 0,
-              position: "absolute",
-              top: 0,
-              width: "100%",
-            }}
-          />
-
           <div
             style={{
               alignItems: "center",
@@ -108,7 +94,7 @@ export default async function Image() {
                 lineHeight: 0.98,
               }}
             >
-              Run the day with discipline.
+              Your day, one loop at a time.
             </div>
             <div
               style={{
@@ -118,7 +104,7 @@ export default async function Image() {
                 maxWidth: 690,
               }}
             >
-              A personal execution system for disciplined people.
+              Habits, focus and training in one place.
             </div>
           </div>
 
