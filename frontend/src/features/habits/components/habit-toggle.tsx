@@ -52,7 +52,9 @@ export function HabitToggle({
   const error = state.unreachable ? dashboardCopy[locale].habits.saveFailed : state.error;
 
   function toggle(formData: FormData) {
-    onToggle(!habit.completedToday);
+    const done = !habit.completedToday;
+    onToggle(done);
+    formData.set("done", String(done));
     formAction(formData);
   }
 
@@ -70,7 +72,7 @@ export function HabitToggle({
         </ToggleButton>,
       )}
       {error ? (
-        <StatusNotice className="mt-2 w-full break-words" variant="error">
+        <StatusNotice className="mt-2 w-full break-words" role="alert" variant="error">
           {error}
         </StatusNotice>
       ) : null}
