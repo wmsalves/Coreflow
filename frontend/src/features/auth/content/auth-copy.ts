@@ -1,123 +1,121 @@
-﻿import type { LandingLocale } from "@/features/landing/types";
+import type { LandingLocale } from "@/features/landing/types";
 
 export type AuthMode = "login" | "signup";
 
-type AuthPageCopy = {
-  alternateCta: string;
-  alternateHref: string;
-  alternateLabel: string;
-  confirmPasswordLabel: string;
-  confirmPasswordPlaceholder: string;
-  currentPasswordPlaceholder: string;
-  description: string;
-  emailLabel: string;
+export type AuthError =
+  | "invalid"
+  | "unconfirmed"
+  | "throttled"
+  | "signInFailed"
+  | "signUpFailed"
+  | "mismatch";
+
+type AuthCopy = {
+  login: { title: string; lead: string; submit: string; pending: string; question: string; other: string };
+  signup: { title: string; lead: string; submit: string; pending: string; question: string; other: string };
+  name: string;
+  email: string;
   emailPlaceholder: string;
-  eyebrow: string;
-  forgotPassword?: string;
-  formDescription: string;
-  formEyebrow: string;
-  formTitle: string;
-  fullNameLabel: string;
-  fullNamePlaceholder: string;
-  newPasswordPlaceholder: string;
-  passwordLabel: string;
-  pending: string;
-  submit: string;
-  title: string;
+  password: string;
+  confirmPassword: string;
+  passwordHint: string;
+  show: string;
+  hide: string;
+  showPassword: string;
+  hidePassword: string;
+  showRepeated: string;
+  hideRepeated: string;
+  errors: Record<AuthError, string>;
+  confirm: { title: string; sent: string; next: string; action: string };
 };
 
-export const authCopy: Record<LandingLocale, Record<AuthMode, AuthPageCopy>> = {
+export const authCopy: Record<LandingLocale, AuthCopy> = {
   en: {
     login: {
-      alternateCta: "Create account",
-      alternateHref: "/signup",
-      alternateLabel: "New to Coreflow?",
-      confirmPasswordLabel: "Confirm password",
-      confirmPasswordPlaceholder: "Repeat your password",
-      currentPasswordPlaceholder: "Your password",
-      description: "Return to the execution system that keeps the day under control.",
-      emailLabel: "Email",
-      emailPlaceholder: "you@example.com",
-      eyebrow: "Welcome back",
-      formDescription: "Use your email and password to continue the system.",
-      formEyebrow: "Secure access",
-      formTitle: "Sign in to Coreflow",
-      fullNameLabel: "Full name",
-      fullNamePlaceholder: "Alex Johnson",
-      newPasswordPlaceholder: "At least 8 characters",
-      passwordLabel: "Password",
-      pending: "Signing in...",
+      title: "Sign in",
+      lead: "Pick up where you left off.",
       submit: "Sign in",
-      title: "Resume the day with control.",
+      pending: "Signing in...",
+      question: "No account yet?",
+      other: "Create account",
     },
     signup: {
-      alternateCta: "Sign in",
-      alternateHref: "/signin",
-      alternateLabel: "Already have an account?",
-      confirmPasswordLabel: "Confirm password",
-      confirmPasswordPlaceholder: "Repeat your password",
-      currentPasswordPlaceholder: "Your password",
-      description: "Create the account that keeps your habits, focus, and training execution in one place.",
-      emailLabel: "Email",
-      emailPlaceholder: "you@example.com",
-      eyebrow: "Start free",
-      formDescription: "Start with one daily system, then let the record compound.",
-      formEyebrow: "Secure setup",
-      formTitle: "Create your account",
-      fullNameLabel: "Full name",
-      fullNamePlaceholder: "Alex Johnson",
-      newPasswordPlaceholder: "At least 8 characters",
-      passwordLabel: "Password",
-      pending: "Creating account...",
+      title: "Create account",
+      lead: "Free. No card and no paid plan.",
       submit: "Create account",
-      title: "Build your personal execution system.",
+      pending: "Creating account...",
+      question: "Already have an account?",
+      other: "Sign in",
+    },
+    name: "Name",
+    email: "Email",
+    emailPlaceholder: "you@example.com",
+    password: "Password",
+    confirmPassword: "Repeat password",
+    passwordHint: "Use at least 8 characters.",
+    show: "Show",
+    hide: "Hide",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
+    showRepeated: "Show repeated password",
+    hideRepeated: "Hide repeated password",
+    errors: {
+      invalid: "Email or password do not match. Try again.",
+      unconfirmed: "Confirm your email before signing in. Check the message we sent you.",
+      throttled: "Too many attempts. Wait a moment and try again.",
+      signInFailed: "We could not sign you in right now. Try again.",
+      signUpFailed: "We could not create the account. Check your details and try again.",
+      mismatch: "The two passwords are different.",
+    },
+    confirm: {
+      title: "Confirm your email",
+      sent: "We sent a link to",
+      next: "Open the message, confirm and then sign in to Coreflow. If it does not arrive, check your spam folder.",
+      action: "Go to sign in",
     },
   },
   "pt-BR": {
     login: {
-      alternateCta: "Criar conta",
-      alternateHref: "/signup",
-      alternateLabel: "Novo no Coreflow?",
-      confirmPasswordLabel: "Confirmar senha",
-      confirmPasswordPlaceholder: "Repita sua senha",
-      currentPasswordPlaceholder: "Sua senha",
-      description: "Volte ao sistema de execução que mantém o dia sob controle.",
-      emailLabel: "Email",
-      emailPlaceholder: "voce@exemplo.com",
-      eyebrow: "Bem-vindo de volta",
-      formDescription: "Use email e senha para continuar o sistema.",
-      formEyebrow: "Acesso seguro",
-      formTitle: "Entrar no Coreflow",
-      fullNameLabel: "Nome completo",
-      fullNamePlaceholder: "Alex Silva",
-      newPasswordPlaceholder: "Mínimo de 8 caracteres",
-      passwordLabel: "Senha",
-      pending: "Entrando...",
+      title: "Entrar",
+      lead: "Continue de onde parou.",
       submit: "Entrar",
-      title: "Retome o dia com controle.",
+      pending: "Entrando...",
+      question: "Ainda não tem conta?",
+      other: "Criar conta",
     },
     signup: {
-      alternateCta: "Entrar",
-      alternateHref: "/signin",
-      alternateLabel: "Já tem uma conta?",
-      confirmPasswordLabel: "Confirmar senha",
-      confirmPasswordPlaceholder: "Repita sua senha",
-      currentPasswordPlaceholder: "Sua senha",
-      description: "Crie a conta que mantém hábitos, foco e treino em um só lugar.",
-      emailLabel: "Email",
-      emailPlaceholder: "voce@exemplo.com",
-      eyebrow: "Comece grátis",
-      formDescription: "Comece com um sistema diário e deixe o registro se acumular.",
-      formEyebrow: "Configuração segura",
-      formTitle: "Crie sua conta",
-      fullNameLabel: "Nome completo",
-      fullNamePlaceholder: "Alex Silva",
-      newPasswordPlaceholder: "Mínimo de 8 caracteres",
-      passwordLabel: "Senha",
-      pending: "Criando conta...",
+      title: "Criar conta",
+      lead: "Grátis. Sem cartão e sem plano pago.",
       submit: "Criar conta",
-      title: "Construa seu sistema pessoal de execução.",
+      pending: "Criando conta...",
+      question: "Já tem conta?",
+      other: "Entrar",
+    },
+    name: "Nome",
+    email: "E-mail",
+    emailPlaceholder: "voce@exemplo.com",
+    password: "Senha",
+    confirmPassword: "Repita a senha",
+    passwordHint: "Use pelo menos 8 caracteres.",
+    show: "Mostrar",
+    hide: "Ocultar",
+    showPassword: "Mostrar senha",
+    hidePassword: "Ocultar senha",
+    showRepeated: "Mostrar senha repetida",
+    hideRepeated: "Ocultar senha repetida",
+    errors: {
+      invalid: "E-mail ou senha não conferem. Tente de novo.",
+      unconfirmed: "Confirme seu e-mail antes de entrar. Procure a mensagem que enviamos.",
+      throttled: "Muitas tentativas. Espere um pouco e tente de novo.",
+      signInFailed: "Não foi possível entrar agora. Tente de novo.",
+      signUpFailed: "Não foi possível criar a conta. Confira os dados e tente de novo.",
+      mismatch: "As duas senhas estão diferentes.",
+    },
+    confirm: {
+      title: "Confirme seu e-mail",
+      sent: "Enviamos um link para",
+      next: "Abra a mensagem, confirme e depois entre no Coreflow. Se não chegar, veja a caixa de spam.",
+      action: "Ir para Entrar",
     },
   },
 };
-
