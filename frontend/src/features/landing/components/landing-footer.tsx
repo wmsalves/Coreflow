@@ -8,7 +8,10 @@ export function LandingFooter({ copy, signedIn }: { copy: LandingCopy; signedIn:
   return (
     <footer className={`${container} flex flex-wrap items-center gap-x-8 gap-y-2 py-8 text-sm`}>
       <p className="text-(--landing-text-muted)">{copy.footer.copyright}</p>
-      <nav aria-label={copy.footer.label} className="flex gap-6 sm:ml-auto">
+      <nav aria-label={copy.footer.label} className="flex flex-wrap gap-x-6 sm:ml-auto">
+        <Link className={link} href="/credits">
+          {copy.footer.credits}
+        </Link>
         {signedIn ? (
           <Link className={link} href="/dashboard">
             {copy.hero.account}
