@@ -44,7 +44,19 @@ const en = {
     "signIn": "I have an account",
     "habit": "Walk",
     "mark": "Mark Walk today",
-    "hint": "Example. Press the center to mark today."
+    "examples": "Examples",
+    "tabs": ["Habit", "Focus", "Training"],
+    "play": "Play the demo",
+    "pause": "Pause the demo",
+    "focusTitle": "Focus, cycle 2 of 4",
+    "focusTask": "Derivatives worksheet",
+    "load": "130 kg",
+    "sets": "{done} of 4 sets",
+    "hints": [
+      "Example. Press the center to mark today.",
+      "A focus block, sped up.",
+      "Example. Each set closes a loop."
+    ]
   },
   "habits": {
     "title": "Not every habit has to be daily.",
@@ -66,6 +78,8 @@ const en = {
     "cycle": "Focus, cycle 2 of 4",
     "start": "Resume",
     "pause": "Pause",
+    "again": "Watch again",
+    "breakTime": "Break time",
     "queue": [
       "Review cell respiration",
       "Derivatives worksheet",
@@ -80,7 +94,13 @@ const en = {
     "last": "Last time: 4 x 10 at 120 kg",
     "load": "Load",
     "reps": "Reps",
-    "finish": "Finish set 3",
+    "finish": "Finish set {set}",
+    "rest": "Rest",
+    "skip": "Skip",
+    "restart": "Start over",
+    "setsDone": "{done} of 4 sets done",
+    "playImage": "Play the exercise animation",
+    "pauseImage": "Pause the exercise animation",
     "catalog": [
       "Back squat",
       "Bench press",
@@ -176,7 +196,19 @@ export const landingCopy: Record<LandingLocale, LandingCopy> = {
       "signIn": "Já tenho conta",
       "habit": "Caminhar",
       "mark": "Marcar Caminhar hoje",
-      "hint": "Exemplo. Toque no centro para marcar o dia."
+      "examples": "Exemplos",
+      "tabs": ["Hábito", "Foco", "Treino"],
+      "play": "Reproduzir a demonstração",
+      "pause": "Pausar a demonstração",
+      "focusTitle": "Foco, ciclo 2 de 4",
+      "focusTask": "Lista de derivadas",
+      "load": "130 kg",
+      "sets": "{done} de 4 séries",
+      "hints": [
+        "Exemplo. Toque no centro para marcar o dia.",
+        "Um bloco de foco, acelerado.",
+        "Exemplo. Cada série fecha uma volta."
+      ]
     },
     "habits": {
       "title": "Nem todo hábito precisa ser diário.",
@@ -198,6 +230,8 @@ export const landingCopy: Record<LandingLocale, LandingCopy> = {
       "cycle": "Foco, ciclo 2 de 4",
       "start": "Continuar",
       "pause": "Pausar",
+      "again": "Ver de novo",
+      "breakTime": "Hora da pausa",
       "queue": [
         "Revisar respiração celular",
         "Lista de derivadas",
@@ -212,7 +246,13 @@ export const landingCopy: Record<LandingLocale, LandingCopy> = {
       "last": "Última vez: 4 x 10 com 120 kg",
       "load": "Carga",
       "reps": "Repetições",
-      "finish": "Concluir série 3",
+      "finish": "Concluir série {set}",
+      "rest": "Descanso",
+      "skip": "Pular",
+      "restart": "Recomeçar",
+      "setsDone": "{done} de 4 séries concluídas",
+      "playImage": "Ver a animação do exercício",
+      "pauseImage": "Pausar a animação do exercício",
       "catalog": [
         "Agachamento livre",
         "Supino reto",

@@ -6,7 +6,7 @@ export function FaqSection({ copy }: { copy: LandingCopy }) {
   return (
     <section className={`${container} grid scroll-mt-24 gap-8 pb-20 pt-4 sm:pb-32 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-20`} id="questions">
       <h2 className={heading}>{copy.faq.title}</h2>
-      <div>
+      <div className="faq">
         {copy.faq.items.map(([question, answer], index) => (
           <details className="group shadow-[inset_0_-1px_0_var(--landing-border-strong)]" key={index} open={index === 0}>
             <summary className="flex min-h-18 cursor-pointer list-none items-center justify-between gap-5 text-lg font-medium [&::-webkit-details-marker]:hidden">
