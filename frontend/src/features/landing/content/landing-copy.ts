@@ -88,7 +88,7 @@ const en = {
       "Push-up",
       "Pull-up"
     ],
-    "credit": "The catalog has 65 exercises with images and step-by-step instructions. Images:",
+    "credit": "The catalog has 65 exercises with images and step-by-step instructions, in Portuguese for now. Images adapted from:",
     "author": "by Laurent Wu",
     "examples": "Data on this page is an example."
   },
@@ -113,7 +113,7 @@ const en = {
       ],
       [
         "Which languages?",
-        "English and Portuguese. You can switch at the top of the page."
+        "English and Portuguese. You can switch at the top of the page. Exercise names and steps are in Portuguese for now."
       ]
     ]
   },
@@ -220,7 +220,7 @@ export const landingCopy: Record<LandingLocale, LandingCopy> = {
         "Flexão de braço",
         "Barra fixa"
       ],
-      "credit": "O catálogo traz 65 exercícios com imagem e passo a passo. Imagens:",
+      "credit": "O catálogo traz 65 exercícios com imagem e passo a passo. Imagens adaptadas de:",
       "author": "de Laurent Wu",
       "examples": "Os dados desta página são exemplos."
     },

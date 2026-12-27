@@ -37,8 +37,9 @@ export function HeroSection({ copy, signedIn }: { copy: LandingCopy; signedIn: b
       </div>
 
       <div className="mx-auto w-full max-w-[22rem] text-center sm:max-w-[30rem] lg:max-w-none">
+        <h2 className="mb-1 text-xl font-medium min-[400px]:hidden">{copy.hero.habit}</h2>
         <FocusOrbit className="habit-orbit grid aspect-square place-items-center" cycles={GOAL} done={done} strokeWidth={7.5}>
-          <h2 className="text-lg font-medium sm:text-2xl">{copy.hero.habit}</h2>
+          <h2 className="text-lg font-medium max-[399px]:hidden sm:text-2xl">{copy.hero.habit}</h2>
           <button
             aria-label={copy.hero.mark}
             aria-pressed={marked}
@@ -48,10 +49,11 @@ export function HeroSection({ copy, signedIn }: { copy: LandingCopy; signedIn: b
           >
             <Check className="size-9 sm:size-11" />
           </button>
-          <p aria-live="polite" className="mx-auto max-w-[10em] text-sm text-(--landing-text-muted) max-[360px]:text-xs sm:max-w-none sm:text-base">
+          <p aria-live="polite" className="mx-auto max-w-[10em] text-sm text-(--landing-text-muted) max-[399px]:hidden sm:max-w-none sm:text-base">
             {weekText(copy, done, GOAL)}
           </p>
         </FocusOrbit>
+        <p aria-live="polite" className="mt-1 font-medium min-[400px]:hidden">{weekText(copy, done, GOAL)}</p>
         <p className="mt-2 text-sm text-(--landing-text-muted)">{copy.hero.hint}</p>
       </div>
     </section>

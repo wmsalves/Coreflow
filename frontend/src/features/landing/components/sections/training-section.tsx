@@ -12,7 +12,7 @@ export function TrainingSection({ copy }: { copy: LandingCopy }) {
 
   return (
     <section className={`${container} scroll-mt-24 py-20 sm:py-28`} id="training">
-      <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-20">
+      <div className="grid items-center gap-10 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] xl:gap-20">
         <div>
           <h2 className={heading}>{text.title}</h2>
           <p className={`${lead} mt-5`}>{text.body}</p>

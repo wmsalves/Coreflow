@@ -43,7 +43,7 @@ export function LandingPage({ userEmail }: { userEmail: string | null }) {
         <FaqSection copy={copy} />
         <FinalCtaSection copy={copy} signedIn={signedIn} />
       </main>
-      <LandingFooter copy={copy} />
+      <LandingFooter copy={copy} signedIn={signedIn} />
     </div>
   );
 }
