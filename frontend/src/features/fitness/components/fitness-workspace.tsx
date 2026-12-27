@@ -930,7 +930,7 @@ export function FitnessWorkspace({
       className="momentum-scope fitness-execution-scope"
       data-momentum-state={fitnessMomentumState}
     >
-      <h1 className="sr-only">{copy.badge}</h1>
+      <h1 className="sr-only" tabIndex={-1}>{copy.badge}</h1>
 
       {notice && !activeSession ? (
         <StatusNotice aria-live="polite" className="mb-4" variant={notice.kind}>
@@ -988,6 +988,11 @@ export function FitnessWorkspace({
           onClose={() => {
             setSummary(null);
             window.scrollTo({ top: 0 });
+            // The focused button leaves with the summary. The title, not "Start workout": a held
+            // Enter would start another workout.
+            requestAnimationFrame(() =>
+              document.querySelector<HTMLElement>(".fitness-execution-scope h1")?.focus({ preventScroll: true }),
+            );
           }}
           title={summary.title}
         />
