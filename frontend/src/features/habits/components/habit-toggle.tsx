@@ -1,12 +1,28 @@
 "use client";
 
 import { useActionState, type ReactNode } from "react";
+import { unstable_rethrow } from "next/navigation";
 import { StatusNotice } from "@/components/ui/status-notice";
+import { dashboardCopy } from "@/features/dashboard/content/dashboard-copy";
 import { toggleHabitCompletionAction, type HabitActionState } from "@/features/habits/actions";
 import type { HabitOverviewItem } from "@/features/habits/queries";
+import { useLandingPreferences } from "@/features/landing/hooks/use-landing-preferences";
 import { cn } from "@/lib/utils";
 
-const initialState: HabitActionState = { error: null, success: false };
+type ToggleState = HabitActionState & { unreachable?: boolean };
+
+const initialState: ToggleState = { error: null, success: false };
+
+/** Without a connection the call itself fails. That must not take the whole page down. */
+async function saveToggle(previous: ToggleState, formData: FormData): Promise<ToggleState> {
+  try {
+    return await toggleHabitCompletionAction(previous, formData);
+  } catch (error) {
+    // Redirects, such as an expired sign-in, stay with Next.
+    unstable_rethrow(error);
+    return { error: null, success: false, unreachable: true };
+  }
+}
 
 /**
  * Marks or undoes today for one habit. `layout` places the button inside the form,
@@ -31,7 +47,9 @@ export function HabitToggle({
   layout?: (button: ReactNode) => ReactNode;
   onToggle: (done: boolean) => void;
 }) {
-  const [state, formAction, pending] = useActionState(toggleHabitCompletionAction, initialState);
+  const [state, formAction, pending] = useActionState(saveToggle, initialState);
+  const { locale } = useLandingPreferences();
+  const error = state.unreachable ? dashboardCopy[locale].habits.saveFailed : state.error;
 
   function toggle(formData: FormData) {
     onToggle(!habit.completedToday);
@@ -51,9 +69,9 @@ export function HabitToggle({
           {children}
         </ToggleButton>,
       )}
-      {state.error ? (
+      {error ? (
         <StatusNotice className="mt-2 w-full break-words" variant="error">
-          {state.error}
+          {error}
         </StatusNotice>
       ) : null}
     </form>
