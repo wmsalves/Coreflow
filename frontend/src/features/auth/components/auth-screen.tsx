@@ -45,7 +45,7 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
           <CoreflowLogo
             className="gap-2.5"
             frameClassName="border-(--landing-border) bg-(--landing-logo-frame)"
-            nameClassName="text-(--landing-text) max-[480px]:sr-only"
+            nameClassName="text-(--landing-text) max-[504px]:sr-only"
             showTagline={false}
           />
           <div className="flex items-center gap-1 sm:gap-2">
