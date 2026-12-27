@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Loader2, Minus, Plus } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
 import { NumberInput } from "@/components/ui/number-input";
@@ -117,7 +117,7 @@ export function WorkoutRunner({
   exercises: SessionExercise[];
   finishing: boolean;
   logs: WorkoutLog[];
-  media: (exercise: SessionExercise, large: boolean) => ReactNode;
+  media: (exercise: SessionExercise, large: boolean, still?: boolean) => ReactNode;
   mutationPending: boolean;
   notice: ReactNode;
   onCancel: () => void;
@@ -142,6 +142,14 @@ export function WorkoutRunner({
     Math.min(progress.done[exercise.id] ?? (exercise.completed ? setsOf(exercise) : 0), setsOf(exercise));
   const isDone = (exercise: SessionExercise) => doneOf(exercise) >= setsOf(exercise);
   const lastMarkRef = useRef(0);
+  // The finish button and the rest share one place; focus follows the swap.
+  const actionRef = useRef<HTMLDivElement>(null);
+  const moveFocusRef = useRef(false);
+  const [restOver, setRestOver] = useState(false);
+
+  function keepFocus() {
+    moveFocusRef.current = actionRef.current?.contains(document.activeElement) ?? false;
+  }
 
   const current =
     exercises.find((exercise) => exercise.id === selectedId) ??
@@ -184,8 +192,12 @@ export function WorkoutRunner({
 
       if (time >= restEndsAt) {
         // Only buzz when the rest ends while the person is here.
+        keepFocus();
         if (time - restEndsAt < 2000) {
+          // The finish button comes back where Skip was: a late tap on Skip must not mark a set.
+          lastMarkRef.current = currentTime();
           navigator.vibrate?.(300);
+          setRestOver(true);
         }
         writeProgress(storageKey, { ...parseProgress(readRaw(storageKey)), restEndsAt: null });
       }
@@ -198,6 +210,13 @@ export function WorkoutRunner({
       clearInterval(interval);
     };
   }, [restEndsAt, storageKey]);
+
+  useLayoutEffect(() => {
+    if (moveFocusRef.current) {
+      moveFocusRef.current = false;
+      actionRef.current?.querySelector<HTMLButtonElement>("[data-swap-focus]")?.focus();
+    }
+  }, [restEndsAt]);
 
   const lastTime = useMemo(() => {
     for (const log of logs) {
@@ -243,6 +262,10 @@ export function WorkoutRunner({
     );
     const startsRest = next > done && restSeconds > 0 && pendingWork;
 
+    setRestOver(false);
+    if (startsRest) {
+      keepFocus();
+    }
     setNow(currentTime());
     writeProgress(storageKey, {
       done: { ...progress.done, [exercise.id]: next },
@@ -263,18 +286,24 @@ export function WorkoutRunner({
   }
 
   const rest = resting ? (
-    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 lg:flex-col" role="timer">
-      <div className="w-24 shrink-0 lg:w-full lg:max-w-64 [&_.focus-orbit]:w-full">
+    <div className="rest-in flex flex-wrap items-center justify-center gap-x-4 gap-y-1" role="timer">
+      <div className="w-24 shrink-0 sm:w-32 [&_.focus-orbit]:w-full">
         <FocusOrbit
           cycles={Math.min(sets, 8)}
           done={Math.min(done, 8)}
           progress={100 - (remaining / Math.max(progress.restSeconds, 1)) * 100}
         >
-          <p className="hidden text-sm text-[var(--landing-text-muted)] lg:block">{copy.runner.rest}</p>
-          <p className="text-2xl font-semibold tabular-nums lg:text-5xl">{formatRest(remaining)}</p>
+          <p
+            className={cn(
+              "text-2xl font-semibold tabular-nums transition-colors sm:text-3xl",
+              remaining <= 10 && "text-[var(--area-done)]",
+            )}
+          >
+            {formatRest(remaining)}
+          </p>
         </FocusOrbit>
       </div>
-      <p className="flex-1 text-sm font-medium lg:hidden">{copy.runner.rest}</p>
+      <p className="flex-1 text-sm font-medium">{copy.runner.rest}</p>
       <div className="flex gap-1">
         <Button
           onClick={() =>
@@ -290,7 +319,18 @@ export function WorkoutRunner({
           +15 s
         </Button>
         <Button
-          onClick={() => writeProgress(storageKey, { ...progress, restEndsAt: null })}
+          data-swap-focus
+          onClick={() => {
+            // Skip sits where the finish button was: a double tap must not skip.
+            if (currentTime() - lastMarkRef.current < 500) {
+              return;
+            }
+
+            // The finish button comes back here: the second tap must not mark a set.
+            lastMarkRef.current = currentTime();
+            keepFocus();
+            writeProgress(storageKey, { ...progress, restEndsAt: null });
+          }}
           type="button"
           variant="ghost"
         >
@@ -385,7 +425,7 @@ export function WorkoutRunner({
             {copy.runner.position(exercises.indexOf(current) + 1, exercises.length)}
           </span>
         </p>
-        {media(current, true)}
+        {media(current, true, resting)}
         <div className="flex flex-wrap items-end justify-between gap-2 break-words">
           <h3 className="min-w-0 text-2xl font-semibold tracking-tight">{current.name}</h3>
           {lastTime ? (
@@ -399,30 +439,35 @@ export function WorkoutRunner({
           ) : null}
         </div>
 
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(3.5rem,1fr))] gap-2">
+        <div className="relative grid grid-cols-[repeat(auto-fit,minmax(3.5rem,1fr))] gap-2">
           {Array.from({ length: sets }, (_, index) => (
             <button
               aria-label={copy.runner.set(index + 1)}
               aria-pressed={index < done}
               className={cn(
-                "flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border-2 text-sm font-semibold transition-colors disabled:opacity-60",
-                index < done
-                  ? "border-transparent bg-[var(--landing-accent-soft)] text-[var(--landing-accent)]"
-                  : "bg-[var(--landing-surface-strong)]",
-                index > done && "border-transparent",
+                "relative flex min-h-12 items-center justify-center overflow-hidden rounded-2xl bg-[var(--landing-surface-strong)] text-sm font-semibold transition-colors disabled:opacity-60",
+                index < done && "text-[var(--landing-accent)]",
               )}
-              // Inline, because a global rule overrides the border color class.
-              style={index === done ? { borderColor: "var(--landing-accent)" } : undefined}
               disabled={mutationPending}
               key={index}
               // Tapping the last marked set undoes it.
               onClick={() => markSets(index + 1 === done ? index : index + 1)}
               type="button"
             >
-              {index < done ? <Check aria-hidden="true" className="size-4" /> : null}
-              {index + 1}
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "absolute inset-0 origin-left bg-[var(--landing-accent-soft)] transition-[scale] duration-300 motion-reduce:transition-none",
+                  index < done ? "scale-x-100" : "scale-x-0",
+                )}
+              />
+              <span className="relative flex items-center gap-1.5">
+                {index < done ? <Check aria-hidden="true" className="size-4" /> : null}
+                {index + 1}
+              </span>
             </button>
           ))}
+          {done < sets ? <SetMarker index={done} key={current.id} /> : null}
         </div>
 
         <div className="grid grid-cols-2 gap-3">
@@ -467,22 +512,25 @@ export function WorkoutRunner({
           </Adjuster>
         </div>
 
-        <Button
-          className="w-full"
-          disabled={mutationPending || currentDone}
-          onClick={() => markSets(Math.min(done + 1, sets))}
-          size="lg"
-          type="button"
-        >
-          {saving ? <Loader2 className="size-4 animate-spin" /> : null}
-          {currentDone ? copy.runner.completed : copy.runner.finishSet(Math.min(done + 1, sets))}
-        </Button>
+        <div ref={actionRef}>
+          {rest ?? (
+            <Button
+              className={cn("w-full", restOver && "rest-call")}
+              data-swap-focus
+              disabled={mutationPending || currentDone}
+              onClick={() => markSets(Math.min(done + 1, sets))}
+              size="lg"
+              type="button"
+            >
+              {saving ? <Loader2 className="size-4 animate-spin" /> : null}
+              {currentDone ? copy.runner.completed : copy.runner.finishSet(Math.min(done + 1, sets))}
+            </Button>
+          )}
+        </div>
         {notice}
         {saving ? (
           <p className="text-xs text-[var(--landing-text-muted)]">{copy.session.savingExercise}</p>
         ) : null}
-
-        {rest ? <div className="xl:hidden">{rest}</div> : null}
 
         <Disclosure summary={copy.runner.adjust}>
           <fieldset className="grid min-w-0 grid-cols-2 gap-3" disabled={mutationPending}>
@@ -514,7 +562,6 @@ export function WorkoutRunner({
       </div>
 
       <div className="order-3 min-w-0 space-y-5 lg:col-span-2 xl:col-span-1">
-        {rest ? <div className="hidden xl:block">{rest}</div> : null}
         {steps.length > 0 ? (
           <Disclosure key={current.id} summary={copy.runner.howTo}>
             <ol className="space-y-2 text-sm leading-6 text-[var(--landing-text-muted)]">
@@ -550,6 +597,39 @@ export function WorkoutRunner({
         </p>
       </div>
     </section>
+  );
+}
+
+/** The outline of the next set. It slides there when a set is marked. */
+function SetMarker({ index }: { index: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [box, setBox] = useState<{ height: number; width: number; x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    const grid = ref.current?.parentElement;
+    const target = grid?.children[index] as HTMLElement | undefined;
+
+    if (!grid || !target) {
+      return;
+    }
+
+    // Also called once on observe, which places the marker.
+    const observer = new ResizeObserver(() =>
+      setBox({ height: target.offsetHeight, width: target.offsetWidth, x: target.offsetLeft, y: target.offsetTop }),
+    );
+    observer.observe(grid);
+    observer.observe(target);
+
+    return () => observer.disconnect();
+  }, [index]);
+
+  return (
+    <span
+      aria-hidden="true"
+      className="set-marker pointer-events-none absolute left-0 top-0 rounded-2xl shadow-[inset_0_0_0_2px_var(--landing-accent)]"
+      ref={ref}
+      style={box ? { height: box.height, translate: `${box.x}px ${box.y}px`, width: box.width } : { opacity: 0 }}
+    />
   );
 }
 

@@ -7,7 +7,10 @@ export function FocusOrbit({
   contentClassName = "relative px-6 text-center",
   cycles,
   done,
-  progress = 0,
+  progress,
+  emptying,
+  paused = false,
+  fadeDone = false,
   savedDone,
   strokeWidth = 7,
 }: {
@@ -16,8 +19,13 @@ export function FocusOrbit({
   contentClassName?: string;
   cycles: number;
   done: number;
-  /** 0 to 100 of the running focus period; 0 when none is running. */
+  /** 0 to 100 of the period that fills the next loop. Give it to get a moving arc. */
   progress?: number;
+  /** 0 to 100 left of a break, shown in green on the last done loop. */
+  emptying?: number;
+  paused?: boolean;
+  /** Done loops fade in instead of drawing, because an arc has already filled them. */
+  fadeDone?: boolean;
   /** Saved value of `done`. When given, the orbit turns once as the last loop is saved. */
   savedDone?: number;
   strokeWidth?: number;
@@ -60,7 +68,7 @@ export function FocusOrbit({
 
   return (
     <div className={className}>
-      <svg aria-hidden="true" ref={svgRef} viewBox="0 0 400 400">
+      <svg aria-hidden="true" data-fade={fadeDone || undefined} ref={svgRef} viewBox="0 0 400 400">
         <defs>
           <linearGradient id={`${id}a`}>
             <stop stopColor="var(--orbit-1)" />
@@ -88,15 +96,42 @@ export function FocusOrbit({
             strokeWidth={strokeWidth}
           />
         ))}
-        {done < cycles && progress > 0 ? (
-          <ellipse
-            {...loops[done]}
-            pathLength={100}
-            stroke="var(--landing-accent)"
-            strokeDasharray={`${progress} 100`}
-            strokeWidth={strokeWidth + 2.5}
-          />
-        ) : null}
+        {progress === undefined ? null : (
+          <g className="orbit-timer" data-paused={paused}>
+            {loops.map((loop, index) => {
+              const state = index < done ? "closed" : index === done && progress > 0 ? "active" : "idle";
+
+              return (
+                <ellipse
+                  key={index}
+                  {...loop}
+                  className="orbit-arc"
+                  data-state={state}
+                  pathLength={100}
+                  stroke="var(--landing-accent)"
+                  strokeWidth={strokeWidth + 2.5}
+                  style={{ strokeDasharray: `${state === "closed" ? 100 : state === "active" ? progress : 0} 100` }}
+                />
+              );
+            })}
+            {loops.map((loop, index) => {
+              const active = index === done - 1 && emptying !== undefined;
+
+              return (
+                <ellipse
+                  key={index}
+                  {...loop}
+                  className="orbit-break"
+                  data-state={active ? "active" : "idle"}
+                  pathLength={100}
+                  stroke="var(--area-done)"
+                  strokeWidth={strokeWidth + 2.5}
+                  style={{ strokeDasharray: `${active ? emptying : 100} 100` }}
+                />
+              );
+            })}
+          </g>
+        )}
       </svg>
       <div className={contentClassName}>{children}</div>
     </div>

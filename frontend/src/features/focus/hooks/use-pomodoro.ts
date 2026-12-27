@@ -127,7 +127,7 @@ export function usePomodoro(storageKey: string, initialSettings: PomodoroSetting
     }
 
     const total = secondsForPhase(timerState.phase, settings);
-    return Math.round(((total - timerState.remainingSeconds) / total) * 100);
+    return ((total - timerState.remainingSeconds) / total) * 100;
   }, [settings, timerState.phase, timerState.remainingSeconds]);
 
   function start(sessionId: string | null) {
