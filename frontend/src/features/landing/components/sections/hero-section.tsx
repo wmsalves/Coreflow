@@ -30,7 +30,8 @@ const LAST = FRAMES.length - 1;
 const STARTS = [0, 1, 2].map((scene) => FRAMES.findIndex((frame) => frame.scene === scene));
 
 export function HeroSection({ copy, signedIn }: { copy: LandingCopy; signedIn: boolean }) {
-  const [{ at, until, playing }, setTour] = useState({ at: 0, until: LAST, playing: false });
+  // `full` is the whole tour, which goes back to the habit; a chosen scene stays where it ends.
+  const [{ at, until, playing, full }, setTour] = useState({ at: 0, until: LAST, playing: false, full: true });
   const demoRef = useRef<HTMLDivElement>(null);
   // Once the visitor has chosen something, the tour never starts by itself.
   const startedRef = useRef(false);
@@ -52,13 +53,13 @@ export function HeroSection({ copy, signedIn }: { copy: LandingCopy; signedIn: b
       () =>
         setTour(
           at < until
-            ? { at: at + 1, until, playing: true }
-            : { at: until === LAST ? 0 : at, until: LAST, playing: false },
+            ? { at: at + 1, until, playing: true, full }
+            : { at: full ? 0 : at, until: LAST, playing: false, full },
         ),
       FRAMES[at].ms,
     );
     return () => window.clearTimeout(id);
-  }, [at, until, running]);
+  }, [at, until, full, running]);
 
   // On a phone the orbit starts below the fold: the tour waits until it can be seen.
   useEffect(() => {
@@ -94,15 +95,21 @@ export function HeroSection({ copy, signedIn }: { copy: LandingCopy; signedIn: b
     return () => document.removeEventListener("visibilitychange", stop);
   }, []);
 
+  // Reaching for the orbit ends the tour, so that the scene does not change under the hand.
+  function stop() {
+    startedRef.current = true;
+    setTour((tour) => (tour.playing ? { ...tour, playing: false } : tour));
+  }
+
   function show(scene: number) {
     const start = STARTS[scene];
     const end = (STARTS[scene + 1] ?? FRAMES.length) - 1;
     startedRef.current = true;
 
     if (scene === 0) {
-      setTour({ at: start, until: LAST, playing: false });
+      setTour({ at: start, until: LAST, playing: false, full: false });
     } else {
-      setTour({ at: reduced ? end : start, until: end, playing: true });
+      setTour({ at: reduced ? end : start, until: end, playing: true, full: false });
     }
   }
 
@@ -145,7 +152,7 @@ export function HeroSection({ copy, signedIn }: { copy: LandingCopy; signedIn: b
 
       <div className="mx-auto w-full max-w-[22rem] text-center sm:max-w-[30rem] lg:max-w-none">
         <h2 className="mb-1 text-xl font-medium min-[400px]:hidden">{title}</h2>
-        <div ref={demoRef}>
+        <div onFocus={stop} onPointerDown={stop} onPointerEnter={(event) => event.pointerType === "mouse" && stop()} ref={demoRef}>
           <FocusOrbit
             className="habit-orbit draw-in grid aspect-square place-items-center"
             cycles={frame.scene === 0 ? GOAL : 4}
@@ -164,7 +171,7 @@ export function HeroSection({ copy, signedIn }: { copy: LandingCopy; signedIn: b
                 className={`${markButton} mx-auto my-3 w-20 sm:w-28`}
                 onClick={() => {
                   startedRef.current = true;
-                  setTour({ at: marked ? 0 : 1, until: LAST, playing: false });
+                  setTour({ at: marked ? 0 : 1, until: LAST, playing: false, full: false });
                 }}
                 type="button"
               >
@@ -202,7 +209,11 @@ export function HeroSection({ copy, signedIn }: { copy: LandingCopy; signedIn: b
               className={`${control} grid w-11 place-items-center px-0 text-(--landing-text-muted)`}
               onClick={() => {
                 startedRef.current = true;
-                setTour((tour) => ({ ...tour, playing: !tour.playing }));
+                setTour((tour) =>
+                  tour.playing
+                    ? { ...tour, playing: false }
+                    : { at: tour.at === LAST ? 0 : tour.at, until: LAST, playing: true, full: true },
+                );
               }}
               type="button"
             >
@@ -210,7 +221,7 @@ export function HeroSection({ copy, signedIn }: { copy: LandingCopy; signedIn: b
             </button>
           )}
         </div>
-        <p className="mt-2 text-sm text-(--landing-text-muted)">{copy.hero.hints[frame.scene]}</p>
+        <p className="mt-2 text-sm text-(--landing-text-muted) max-[360px]:min-h-10">{copy.hero.hints[frame.scene]}</p>
       </div>
     </section>
   );

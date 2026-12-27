@@ -33,7 +33,11 @@ export function TrainingSection({ copy }: { copy: LandingCopy }) {
     }
 
     const id = window.setInterval(() => setRest((value) => Math.max(0, value - 1)), 1000);
-    return () => window.clearInterval(id);
+    return () => {
+      window.clearInterval(id);
+      // The finish button comes back where Skip was: a late tap on Skip must not mark a set.
+      lastPress.current = performance.now();
+    };
   }, [resting]);
 
   function press(time: number) {
@@ -145,7 +149,7 @@ export function TrainingSection({ copy }: { copy: LandingCopy }) {
               onBlur={() => setShown(null)}
               onClick={(event) => setShown((value) => ((event.detail === 0 ? value === id : wasShown.current) ? null : id))}
               onPointerDown={() => (wasShown.current = shown === id)}
-              onPointerEnter={(event) => event.pointerType === "mouse" && setShown(id)}
+              onPointerEnter={(event) => event.pointerType === "mouse" && !reduced && setShown(id)}
               onPointerLeave={(event) => event.pointerType === "mouse" && setShown(null)}
               type="button"
             >
