@@ -38,6 +38,7 @@ export function HabitsSection({ copy }: { copy: LandingCopy }) {
                 contentClassName="relative grid w-full place-items-center"
                 cycles={example.goal}
                 done={done}
+                savedDone={done}
                 strokeWidth={11}
               >
                 <button
