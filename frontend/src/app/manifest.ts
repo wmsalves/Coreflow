@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "Coreflow",
     short_name: "Coreflow",
-    description: "A personal execution system for disciplined people.",
+    description: "Habits, focus and training in one place.",
     scope: "/",
     start_url: "/",
     display: "standalone",
