@@ -232,6 +232,14 @@ export const dashboardCopy = {
         liveLabel: "Live session",
         savingExercise: "Saving exercise changes...",
       },
+      summary: {
+        close: "Done",
+        exercises: "exercises",
+        load: "kg lifted",
+        minutes: (value: number): string => (value === 1 ? "minute" : "minutes"),
+        sets: (value: number): string => (value === 1 ? "set" : "sets"),
+        title: "Workout done",
+      },
       runner: {
         adjust: "Adjust sets and rest",
         completed: "Completed",
@@ -520,6 +528,14 @@ export const dashboardCopy = {
         cancelled: "Treino cancelado.",
         liveLabel: "Sessão ativa",
         savingExercise: "Salvando ajustes do exercício...",
+      },
+      summary: {
+        close: "Concluir",
+        exercises: "exercícios",
+        load: "kg levantados",
+        minutes: (value: number): string => (value === 1 ? "minuto" : "minutos"),
+        sets: (value: number): string => (value === 1 ? "série" : "séries"),
+        title: "Treino concluído",
       },
       runner: {
         adjust: "Ajustar séries e descanso",

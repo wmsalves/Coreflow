@@ -46,6 +46,7 @@ import {
   WorkoutRunner,
   type SessionExerciseDraft,
 } from "@/features/fitness/components/workout-runner";
+import { WorkoutSummary } from "@/features/fitness/components/workout-summary";
 import type {
   ExerciseConfig,
   ExerciseDetail,
@@ -227,6 +228,8 @@ export function FitnessWorkspace({
   const [notice, setNotice] = useState<Notice | null>(
     initialLoadFailed ? { kind: "error", text: copy.initialLoadError } : null,
   );
+  // Kept in memory only, so that a reload does not show the summary again.
+  const [summary, setSummary] = useState<{ log: WorkoutLog; minutes: number; title: string } | null>(null);
   const editTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const rollbackSnapshotRef = useRef<
     Record<string, WorkoutSession["exercises"][number]>
@@ -860,7 +863,11 @@ export function FitnessWorkspace({
       const completedExercises = workoutLog.exercises.filter((exercise) => exercise.completed).length;
       setLogs((currentLogs) => [workoutLog, ...currentLogs]);
       setActiveSession(null);
-      setNotice({ kind: "success", text: copy.session.finished });
+      setSummary({
+        log: workoutLog,
+        minutes: Math.round((Date.now() - Date.parse(activeSession.startedAt)) / 60_000),
+        title: plans.find((plan) => plan.id === activeSession.workoutPlanId)?.name ?? "",
+      });
       window.scrollTo({ top: 0 });
       trackEvent(analyticsEvents.workoutCompleted, {
         completed_exercises: completedExercises,
@@ -971,6 +978,18 @@ export function FitnessWorkspace({
             plans.find((plan) => plan.id === activeSession.workoutPlanId)?.name ??
             copy.builder.noWorkout
           }
+        />
+      ) : summary ? (
+        <WorkoutSummary
+          copy={copy}
+          locale={locale}
+          log={summary.log}
+          minutes={summary.minutes}
+          onClose={() => {
+            setSummary(null);
+            window.scrollTo({ top: 0 });
+          }}
+          title={summary.title}
         />
       ) : (
       <section className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)_300px]">
