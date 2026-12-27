@@ -930,7 +930,7 @@ export function FitnessWorkspace({
       className="momentum-scope fitness-execution-scope"
       data-momentum-state={fitnessMomentumState}
     >
-      <h1 className="sr-only">{copy.badge}</h1>
+      <h1 className="sr-only" tabIndex={-1}>{copy.badge}</h1>
 
       {notice && !activeSession ? (
         <StatusNotice aria-live="polite" className="mb-4" variant={notice.kind}>
@@ -988,6 +988,13 @@ export function FitnessWorkspace({
           onClose={() => {
             setSummary(null);
             window.scrollTo({ top: 0 });
+            // The focused button leaves with the summary: hand the keyboard to the page that follows.
+            requestAnimationFrame(() => {
+              const next =
+                document.querySelector<HTMLElement>("[data-start-workout]:enabled") ??
+                document.querySelector<HTMLElement>(".fitness-execution-scope h1");
+              next?.focus({ preventScroll: true });
+            });
           }}
           title={summary.title}
         />
@@ -1514,6 +1521,7 @@ function WorkoutBuilder({
             </ul>
             <Button
               className="w-full"
+              data-start-workout
               disabled={mutationPending || !activePlan}
               onClick={onStartWorkout}
               size="lg"

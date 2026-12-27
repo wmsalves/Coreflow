@@ -63,7 +63,8 @@ export function WorkoutSummary({
     0,
   );
   const loops = Math.max(1, Math.min(total, 8));
-  const closed = Math.floor((completed / Math.max(total, 1)) * loops);
+  // With more than 8 exercises, one done exercise must still light a loop.
+  const closed = completed && Math.max(1, Math.floor((completed / total) * loops));
   // One loop after the other, the last one before the numbers stop.
   const drawn = Math.min(closed, Math.floor(share * (closed + 1)));
   const eased = 1 - (1 - share) ** 3;
@@ -99,7 +100,7 @@ export function WorkoutSummary({
             key={item.label}
           >
             <dt className="mt-1 text-sm text-[var(--landing-text-muted)]">{item.label}</dt>
-            <dd className="text-2xl font-semibold tabular-nums">
+            <dd className="text-2xl font-semibold tabular-nums max-[360px]:text-xl">
               <span aria-hidden="true">{Math.round(item.value * eased).toLocaleString(locale)}</span>
               <span className="sr-only">{item.value.toLocaleString(locale)}</span>
             </dd>
