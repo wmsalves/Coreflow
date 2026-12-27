@@ -1,22 +1,45 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useOptimistic, useRef, useState } from "react";
 import { Check, Plus } from "lucide-react";
 import { dashboardCopy } from "@/features/dashboard/content/dashboard-copy";
 import { FocusOrbit } from "@/features/focus/components/focus-orbit";
 import { HabitDetail } from "@/features/habits/components/habit-detail";
 import { HabitToggle } from "@/features/habits/components/habit-toggle";
 import { NewHabit } from "@/features/habits/components/new-habit";
-import type { HabitsOverview } from "@/features/habits/queries";
+import type { HabitOverviewItem, HabitsOverview } from "@/features/habits/queries";
 import { useLandingPreferences } from "@/features/landing/hooks/use-landing-preferences";
+
+/** Today set to `done` for one habit, ahead of the server. Safe to apply more than once. */
+function withToday(habits: HabitOverviewItem[], { done, id }: { done: boolean; id: string }) {
+  const step = done ? 1 : -1;
+
+  return habits.map((habit) =>
+    habit.id !== id || habit.completedToday === done
+      ? habit
+      : {
+          ...habit,
+          completedToday: done,
+          completionsThisWeek: habit.completionsThisWeek + step,
+          currentStreak: habit.currentStreak + step,
+        },
+  );
+}
 
 export function HabitsWorkspace({ overview }: { overview: HabitsOverview }) {
   const { locale } = useLandingPreferences();
   const copy = dashboardCopy[locale].habits;
   const [creating, setCreating] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
-  const { habits, summary } = overview;
+  const [habits, setToday] = useOptimistic(overview.habits, withToday);
   const detail = habits.find((habit) => habit.id === detailId);
+  const activeCount = habits.length;
+  const completedTodayCount = habits.filter((habit) => habit.completedToday).length;
+  const bestStreak = habits.reduce((max, habit) => Math.max(max, habit.currentStreak), 0);
+  const savedDone = (id: string) => {
+    const saved = overview.habits.find((habit) => habit.id === id);
+    return saved ? Math.min(saved.completionsThisWeek, saved.frequencyPerWeek) : 0;
+  };
 
   const newHabitRef = useRef<HTMLButtonElement>(null);
   const detailRemoved = detailId !== null && !detail;
@@ -51,16 +74,16 @@ export function HabitsWorkspace({ overview }: { overview: HabitsOverview }) {
       <section className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 lg:block">
         <h1 className="text-[1.6rem] font-medium tracking-[-0.02em]">{copy.title}</h1>
 
-        {summary.activeCount > 0 ? (
+        {activeCount > 0 ? (
           <>
             <p className="text-sm text-[var(--landing-text-muted)] lg:mt-7 lg:text-base">
               <span className="lg:block lg:text-[3.4rem] lg:font-normal lg:leading-[1.1] lg:tracking-[-0.03em] lg:text-[var(--landing-text)]">
-                {copy.doneOfTotal(summary.completedTodayCount, summary.activeCount)}
+                {copy.doneOfTotal(completedTodayCount, activeCount)}
               </span>{" "}
               {copy.doneToday}
             </p>
             <p className="hidden text-[var(--landing-text-muted)] lg:mt-6 lg:block">
-              <span className="block text-2xl text-[var(--landing-text)]">{copy.days(summary.bestStreak)}</span>
+              <span className="block text-2xl text-[var(--landing-text)]">{copy.days(bestStreak)}</span>
               {copy.bestStreak}
             </p>
           </>
@@ -77,6 +100,7 @@ export function HabitsWorkspace({ overview }: { overview: HabitsOverview }) {
               formClassName="flex flex-col items-center"
               habit={habit}
               label={copy.markToday(habit.name)}
+              onToggle={(done) => setToday({ done, id: habit.id })}
               layout={(toggle) => (
                 <>
                   <div className="w-full max-w-[9rem] lg:max-w-[13rem]">
@@ -85,6 +109,7 @@ export function HabitsWorkspace({ overview }: { overview: HabitsOverview }) {
                       contentClassName="absolute inset-0 grid place-items-center"
                       cycles={habit.frequencyPerWeek}
                       done={Math.min(habit.completionsThisWeek, habit.frequencyPerWeek)}
+                      savedDone={savedDone(habit.id)}
                       strokeWidth={9}
                     >
                       {toggle}
@@ -137,7 +162,16 @@ export function HabitsWorkspace({ overview }: { overview: HabitsOverview }) {
       {creating ? (
         <NewHabit copy={copy} initialHabitCount={habits.length} onClose={closeNewHabit} />
       ) : null}
-      {detail ? <HabitDetail copy={copy} habit={detail} key={detail.id} onClose={() => setDetailId(null)} /> : null}
+      {detail ? (
+        <HabitDetail
+          copy={copy}
+          habit={detail}
+          key={detail.id}
+          onClose={() => setDetailId(null)}
+          onToggle={(done) => setToday({ done, id: detail.id })}
+          savedDone={savedDone(detail.id)}
+        />
+      ) : null}
     </div>
   );
 }
