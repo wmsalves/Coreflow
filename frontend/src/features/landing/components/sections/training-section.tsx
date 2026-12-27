@@ -16,7 +16,6 @@ const REST_SECONDS = 90;
 export function TrainingSection({ copy }: { copy: LandingCopy }) {
   const text = copy.training;
   const set = "flex h-13 flex-1 items-center justify-center gap-1 rounded-2xl";
-  const link = "underline underline-offset-3";
   const [done, setDone] = useState(2);
   const [rest, setRest] = useState(0);
   const [chosen, setChosen] = useState<boolean | null>(null);
@@ -163,17 +162,6 @@ export function TrainingSection({ copy }: { copy: LandingCopy }) {
         ))}
       </ul>
 
-      <p className="mt-6 text-sm leading-6 text-(--landing-text-muted)">
-        {text.credit}{" "}
-        <a className={link} href="https://github.com/laurentwu/open-exercises-dataset">
-          Open Exercises Dataset
-        </a>
-        , {text.author},{" "}
-        <a className={link} href="https://creativecommons.org/licenses/by/4.0/">
-          CC BY 4.0
-        </a>
-        . {text.examples}
-      </p>
     </section>
   );
 }

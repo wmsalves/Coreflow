@@ -107,10 +107,7 @@ const en = {
       "Lat pulldown",
       "Push-up",
       "Pull-up"
-    ],
-    "credit": "The catalog has 65 exercises with images and step-by-step instructions, in Portuguese for now. Images adapted from:",
-    "author": "by Laurent Wu",
-    "examples": "Data on this page is an example."
+    ]
   },
   "faq": {
     "title": "Before you create an account",
@@ -140,9 +137,21 @@ const en = {
   "final": {
     "title": "Start with one habit."
   },
+  "credits": {
+    "back": "Back to home",
+    "title": "Credits",
+    "exercisesTitle": "Exercise catalog",
+    "catalog": "The catalog has 65 exercises with images and step-by-step instructions, in Portuguese for now.",
+    "source": "Images adapted from",
+    "author": "by Laurent Wu",
+    "changes": "Changes: selection of exercises, translation and adaptation of the texts, and still frames taken from the animations.",
+    "examplesTitle": "About the home page",
+    "examples": "The data shown on the home page is an example."
+  },
   "footer": {
     "label": "Footer",
-    "copyright": "Copyright 2026 Coreflow."
+    "copyright": "Copyright 2026 Coreflow.",
+    "credits": "Credits"
   }
 };
 
@@ -259,10 +268,7 @@ export const landingCopy: Record<LandingLocale, LandingCopy> = {
         "Puxada na polia",
         "Flexão de braço",
         "Barra fixa"
-      ],
-      "credit": "O catálogo traz 65 exercícios com imagem e passo a passo. Imagens adaptadas de:",
-      "author": "de Laurent Wu",
-      "examples": "Os dados desta página são exemplos."
+      ]
     },
     "faq": {
       "title": "Antes de criar a conta",
@@ -292,9 +298,21 @@ export const landingCopy: Record<LandingLocale, LandingCopy> = {
     "final": {
       "title": "Comece por um hábito."
     },
+    "credits": {
+      "back": "Voltar ao início",
+      "title": "Créditos",
+      "exercisesTitle": "Catálogo de exercícios",
+      "catalog": "O catálogo traz 65 exercícios com imagem e passo a passo.",
+      "source": "Imagens adaptadas de",
+      "author": "de Laurent Wu",
+      "changes": "Mudanças: seleção dos exercícios, tradução e adaptação dos textos e quadros parados tirados das animações.",
+      "examplesTitle": "Sobre a página inicial",
+      "examples": "Os dados mostrados na página inicial são exemplos."
+    },
     "footer": {
       "label": "Rodapé",
-      "copyright": "Copyright 2026 Coreflow."
+      "copyright": "Copyright 2026 Coreflow.",
+      "credits": "Créditos"
     }
   },
 };
