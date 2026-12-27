@@ -29,6 +29,11 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
   const otherHref = isSignup ? "/login" : "/signup";
   const errorId = state.error ? "auth-error" : undefined;
 
+  // The disabled submit button drops focus; put it back where the person retries.
+  useEffect(() => {
+    if (state.error) document.getElementById("password")?.focus();
+  }, [state]);
+
   return (
     <div
       className="app-theme flex min-h-screen flex-col overflow-x-clip bg-(--landing-bg) text-(--landing-text)"
@@ -52,7 +57,7 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
             />
             <ThemeToggle labels={controls.theme} onThemeChange={setTheme} theme={theme} />
             <Link
-              className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full max-[359px]:hidden bg-(--landing-surface-strong) px-4 text-sm font-medium transition hover:opacity-80 sm:px-5"
+              className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full max-[410px]:hidden bg-(--landing-surface-strong) px-4 text-sm font-medium transition hover:opacity-80 sm:px-5"
               href={otherHref}
             >
               {page.other}
