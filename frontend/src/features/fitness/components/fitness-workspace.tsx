@@ -988,13 +988,11 @@ export function FitnessWorkspace({
           onClose={() => {
             setSummary(null);
             window.scrollTo({ top: 0 });
-            // The focused button leaves with the summary: hand the keyboard to the page that follows.
-            requestAnimationFrame(() => {
-              const next =
-                document.querySelector<HTMLElement>("[data-start-workout]:enabled") ??
-                document.querySelector<HTMLElement>(".fitness-execution-scope h1");
-              next?.focus({ preventScroll: true });
-            });
+            // The focused button leaves with the summary. The title, not "Start workout": a held
+            // Enter would start another workout.
+            requestAnimationFrame(() =>
+              document.querySelector<HTMLElement>(".fitness-execution-scope h1")?.focus({ preventScroll: true }),
+            );
           }}
           title={summary.title}
         />
@@ -1521,7 +1519,6 @@ function WorkoutBuilder({
             </ul>
             <Button
               className="w-full"
-              data-start-workout
               disabled={mutationPending || !activePlan}
               onClick={onStartWorkout}
               size="lg"
