@@ -8,6 +8,7 @@ export type AuthError =
   | "throttled"
   | "signInFailed"
   | "signUpFailed"
+  | "emailTaken"
   | "mismatch";
 
 type AuthCopy = {
@@ -26,6 +27,7 @@ type AuthCopy = {
   showRepeated: string;
   hideRepeated: string;
   errors: Record<AuthError, string>;
+  emailTakenAction: string;
   confirm: { title: string; sent: string; next: string; action: string };
 };
 
@@ -66,7 +68,9 @@ export const authCopy: Record<LandingLocale, AuthCopy> = {
       signInFailed: "We could not sign you in right now. Try again.",
       signUpFailed: "We could not create the account. Check your details and try again.",
       mismatch: "The two passwords are different.",
+      emailTaken: "This email already has an account.",
     },
+    emailTakenAction: "Sign in with it",
     confirm: {
       title: "Confirm your email",
       sent: "We sent a link to",
@@ -110,7 +114,9 @@ export const authCopy: Record<LandingLocale, AuthCopy> = {
       signInFailed: "Não foi possível entrar agora. Tente de novo.",
       signUpFailed: "Não foi possível criar a conta. Confira os dados e tente de novo.",
       mismatch: "As duas senhas estão diferentes.",
+      emailTaken: "Este e-mail já tem uma conta.",
     },
+    emailTakenAction: "Entrar com ele",
     confirm: {
       title: "Confirme seu e-mail",
       sent: "Enviamos um link para",
