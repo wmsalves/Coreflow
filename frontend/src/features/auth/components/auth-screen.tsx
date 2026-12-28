@@ -31,7 +31,10 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
 
   // The disabled submit button drops focus; put it back where the person retries.
   useEffect(() => {
-    if (state.error) document.getElementById("password")?.focus();
+    if (!state.error) return;
+    document.getElementById("password")?.focus({ preventScroll: true });
+    // On short screens the message sits above the fields; keep it in view.
+    document.getElementById("auth-error")?.scrollIntoView({ block: "nearest" });
   }, [state]);
 
   return (
