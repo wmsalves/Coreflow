@@ -79,6 +79,14 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
                 {state.error ? (
                   <p className="text-[0.95rem] text-(--auth-error)" id="auth-error" role="alert">
                     {copy.errors[state.error]}
+                    {state.error === "emailTaken" ? (
+                      <>
+                        {" "}
+                        <Link className="font-medium underline underline-offset-4" href="/login">
+                          {copy.emailTakenAction}
+                        </Link>
+                      </>
+                    ) : null}
                   </p>
                 ) : null}
 

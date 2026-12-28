@@ -75,7 +75,9 @@ export async function signUpAction(_: AuthState, formData: FormData): Promise<Au
 
   if (error) {
     captureServerError(error, { action: "sign_up", module: "auth" });
-    return { error: error.status === 429 ? "throttled" : "signUpFailed", values };
+    if (error.status === 429) return { error: "throttled", values };
+    const taken = error.code === "user_already_exists" || error.code === "email_exists";
+    return { error: taken ? "emailTaken" : "signUpFailed", values };
   }
 
   if (!data.session) {
